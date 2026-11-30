@@ -120,8 +120,19 @@ $eqLogics = eqLogic::byType($plugin->getId());
 
 							<legend><i class="fas fa-wind"></i> {{Balise}}</legend>
 							<div class="form-group">
+								<label class="col-sm-4 control-label">{{Réseau}}
+									<sup><i class="fas fa-question-circle tooltips" title="{{OpenWindMap : balises Windbird et Pioupiou. FFVL : réseau de balises de la Fédération Française de Vol Libre. La recherche ci-dessous remplit ce champ.}}"></i></sup>
+								</label>
+								<div class="col-sm-6">
+									<select class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="source">
+										<option value="openwindmap">OpenWindMap (Windbird, Pioupiou)</option>
+										<option value="ffvl">FFVL</option>
+									</select>
+								</div>
+							</div>
+							<div class="form-group">
 								<label class="col-sm-4 control-label">{{Numéro de la balise}}
-									<sup><i class="fas fa-question-circle tooltips" title="{{Numéro visible dans l'adresse de la balise sur openwindmap.org, par exemple 2057 pour openwindmap.org/windbird-2057. Une balise ne peut être utilisée que par un seul équipement.}}"></i></sup>
+									<sup><i class="fas fa-question-circle tooltips" title="{{OpenWindMap : numéro visible dans l'adresse de la balise, par exemple 2057 pour openwindmap.org/windbird-2057. FFVL : identifiant de la balise (idBalise). Une balise ne peut être utilisée que par un seul équipement.}}"></i></sup>
 								</label>
 								<div class="col-sm-6">
 									<input type="number" min="1" step="1" class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="station_id" placeholder="2057">
@@ -131,7 +142,7 @@ $eqLogics = eqLogic::byType($plugin->getId());
 							<!-- Recherche des balises proches : rien n'est enregistré, seul le numéro choisi l'est -->
 							<div class="form-group">
 								<label class="col-sm-4 control-label">{{Rechercher autour de}}
-									<sup><i class="fas fa-question-circle tooltips" title="{{Propose les 10 balises les plus proches, de la plus proche à la plus lointaine. La position de Jeedom se règle dans Réglages > Système > Configuration > Informations.}}"></i></sup>
+									<sup><i class="fas fa-question-circle tooltips" title="{{Propose les 10 balises les plus proches, OpenWindMap et FFVL confondues, de la plus proche à la plus lointaine. La position de Jeedom se règle dans Réglages > Système > Configuration > Informations.}}"></i></sup>
 								</label>
 								<div class="col-sm-6">
 									<label class="radio-inline"><input type="radio" name="eole_searchFrom" value="jeedom" checked> {{Position de Jeedom}}</label>
@@ -158,6 +169,7 @@ $eqLogics = eqLogic::byType($plugin->getId());
 										<thead>
 											<tr>
 												<th>{{Balise}}</th>
+												<th>{{Réseau}}</th>
 												<th class="text-right">{{Distance}}</th>
 												<th>{{État}}</th>
 												<th>{{Dernière mesure}}</th>
@@ -175,12 +187,14 @@ $eqLogics = eqLogic::byType($plugin->getId());
 							<div class="form-group">
 								<div class="col-sm-12">
 									<div class="alert alert-info">
-										{{Le plugin lit une nouvelle mesure dès qu'elle est publiée (toutes les 4 minutes environ), sans démon.}}
-										<br/>{{Vent moyen, minimum et rafale sont calculés par la balise sur les 4 minutes précédant la mesure. La direction indique d'où vient le vent (0° = nord).}}
+										{{Le plugin lit une nouvelle mesure dès qu'elle est publiée, sans démon : toutes les 4 minutes environ pour OpenWindMap, toutes les 5 minutes pour la FFVL.}}
+										<br/>{{La direction indique d'où vient le vent (0° = nord). Avec la FFVL, température, humidité, pression et tensions apparaissent si la balise les mesure.}}
 									</div>
 									<div class="alert alert-success">
 										Wind data (c) contributors of the OpenWindMap wind network
 										<a href="https://www.openwindmap.org" target="_blank" rel="noopener">https://www.openwindmap.org</a>
+										<br/>{{Données FFVL : Fédération Française de Vol Libre, Licence Ouverte 2.0}}
+										<a href="https://www.data.gouv.fr/datasets/reseau-de-balises-meteo-de-la-ffvl-federation-francaise-de-vol-libre" target="_blank" rel="noopener">data.gouv.fr</a>
 									</div>
 								</div>
 							</div>

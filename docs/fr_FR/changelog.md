@@ -1,5 +1,12 @@
 # Changelog Eole
 
+## 0.3.0 (beta)
+
+- Nouveau réseau : balises de la FFVL (fichiers ouverts de data.gouv.fr, Licence Ouverte 2.0).
+- Choix du réseau dans l'équipement ; un même numéro peut exister dans les deux réseaux.
+- Recherche des 10 balises les plus proches dans les deux réseaux à la fois.
+- FFVL : température, humidité, pression, luminosité et tensions créées seulement si la balise les mesure.
+
 ## 0.2.0 (beta)
 
 - Recherche des 10 balises les plus proches, autour de la position de Jeedom ou de coordonnées saisies.

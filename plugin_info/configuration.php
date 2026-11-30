@@ -33,10 +33,12 @@ if (!isConnect('admin')) {
 			</div>
 		</div>
 		<div class="alert alert-info">
-			{{Les données de vent proviennent du réseau coopératif OpenWindMap, sous licence Community License.}}
-			<br/>Wind data (c) contributors of the OpenWindMap wind network
-			<a href="https://www.openwindmap.org" target="_blank" rel="noopener">https://www.openwindmap.org</a>
-			<br/>{{Les balises publient une mesure toutes les 4 minutes environ ; le plugin les lit au fil de l'eau, sans démon, en respectant la limite d'un appel par minute et par balise.}}
+			{{Les données de vent proviennent de deux réseaux :}}
+			<br/>- Wind data (c) contributors of the OpenWindMap wind network
+			<a href="https://www.openwindmap.org" target="_blank" rel="noopener">https://www.openwindmap.org</a> (Community License)
+			<br/>- {{Données FFVL : Fédération Française de Vol Libre, Licence Ouverte 2.0}}
+			<a href="https://www.data.gouv.fr/datasets/reseau-de-balises-meteo-de-la-ffvl-federation-francaise-de-vol-libre" target="_blank" rel="noopener">data.gouv.fr</a>
+			<br/>{{Le plugin lit les mesures au fil de l'eau, sans démon : toutes les 4 minutes environ pour OpenWindMap (au plus un appel par minute et par balise), toutes les 5 minutes pour la FFVL (un seul téléchargement pour toutes les balises).}}
 		</div>
 	</fieldset>
 </form>

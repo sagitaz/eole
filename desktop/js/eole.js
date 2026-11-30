@@ -151,12 +151,12 @@ var eoleSearch = {
       return
     }
     eoleSearch.message('{{Recherche en cours...}}', 'info')
-    eoleSearch.call({ action: 'searchStations', latitude: lat, longitude: lon }, function(stations) {
-      eoleSearch.render(stations)
+    eoleSearch.call({ action: 'searchStations', latitude: lat, longitude: lon }, function(result) {
+      eoleSearch.render(result.stations, result.warnings)
     })
   },
 
-  render: function(_stations) {
+  render: function(_stations, _warnings) {
     let table = document.getElementById('table_eoleStations')
     let tbody = table.querySelector('tbody')
     tbody.innerHTML = ''
@@ -165,23 +165,30 @@ var eoleSearch = {
       eoleSearch.message('{{Aucune balise trouvée}}', 'warning')
       return
     }
-    eoleSearch.message('')
+    if (_warnings && _warnings.length > 0) {
+      eoleSearch.message('{{Une source n\'a pas répondu, résultats partiels :}} ' + eoleSearch.escape(_warnings.join(' / ')), 'warning')
+    } else {
+      eoleSearch.message('')
+    }
     let currentEqId = document.querySelector('.eqLogicAttr[data-l1key="id"]').jeeValue()
     let currentStation = document.querySelector('.eqLogicAttr[data-l2key="station_id"]').jeeValue()
+    let currentSource = document.querySelector('.eqLogicAttr[data-l2key="source"]').jeeValue() || 'openwindmap'
     _stations.forEach(function(station) {
       let state = '<span class="label label-default">{{Inconnu}}</span>'
       if (station.state == 'on') state = '<span class="label label-success">{{En ligne}}</span>'
       if (station.state == 'off') state = '<span class="label label-danger">{{Hors ligne}}</span>'
+      if (station.state == 'maintenance') state = '<span class="label label-warning">{{En maintenance}}</span>'
       let action = ''
-      if (station.id == currentStation) {
+      if (station.id == currentStation && station.source == currentSource) {
         action = '<span class="label label-info">{{Sélectionnée}}</span>'
       } else if (station.used_by && station.used_by.id != currentEqId) {
         action = '<span class="label label-warning" title="' + eoleSearch.escape(station.used_by.name) + '">{{Déjà utilisée}}</span>'
       } else {
-        action = '<a class="btn btn-xs btn-success bt_eoleChoose" data-station_id="' + eoleSearch.escape(station.id) + '"><i class="fas fa-check"></i> {{Choisir}}</a>'
+        action = '<a class="btn btn-xs btn-success bt_eoleChoose" data-station_id="' + eoleSearch.escape(station.id) + '" data-source="' + eoleSearch.escape(station.source) + '"><i class="fas fa-check"></i> {{Choisir}}</a>'
       }
       let tr = document.createElement('tr')
       tr.innerHTML = '<td>' + eoleSearch.escape(station.name) + ' <small class="text-muted">(' + eoleSearch.escape(station.id) + ')</small></td>'
+        + '<td><span class="label ' + (station.source == 'ffvl' ? 'label-primary' : 'label-info') + '">' + eoleSearch.escape(station.source_name) + '</span></td>'
         + '<td class="text-right">' + eoleSearch.escape(station.distance) + ' km</td>'
         + '<td>' + state + '</td>'
         + '<td>' + eoleSearch.escape(station.measurements_date) + '</td>'
@@ -191,11 +198,13 @@ var eoleSearch = {
     table.style.display = ''
   },
 
-  choose: function(_stationId) {
+  choose: function(_source, _stationId) {
+    document.querySelector('.eqLogicAttr[data-l2key="source"]').jeeValue(_source)
     document.querySelector('.eqLogicAttr[data-l2key="station_id"]').jeeValue(_stationId)
     eoleSearch.message('{{Balise}} ' + _stationId + ' {{choisie : sauvegardez l\'équipement pour la valider.}}', 'success')
     document.querySelectorAll('#table_eoleStations .bt_eoleChoose').forEach(function(bt) {
-      bt.closest('tr').style.opacity = (bt.getAttribute('data-station_id') == _stationId) ? '1' : '0.5'
+      let same = bt.getAttribute('data-station_id') == _stationId && bt.getAttribute('data-source') == _source
+      bt.closest('tr').style.opacity = same ? '1' : '0.5'
     })
   }
 }
@@ -216,7 +225,7 @@ document.getElementById('bt_eoleSearch')?.addEventListener('click', function() {
 })
 document.getElementById('table_eoleStations')?.addEventListener('click', function(event) {
   let bt = event.target.closest('.bt_eoleChoose')
-  if (bt) eoleSearch.choose(bt.getAttribute('data-station_id'))
+  if (bt) eoleSearch.choose(bt.getAttribute('data-source'), bt.getAttribute('data-station_id'))
 })
 
 /* Appelé par le core à l'affichage d'un équipement */

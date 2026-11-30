@@ -1,10 +1,10 @@
 {
 	"id": "eole",
 	"name": "Eole",
-	"pluginVersion": "0.2.0",
+	"pluginVersion": "0.3.0",
 	"description": {
-		"fr_FR": "Vent mesuré par les balises du réseau OpenWindMap (Windbird, Pioupiou) : vent moyen, rafale, minimum, direction, état de la balise.",
-		"en_US": "Wind measured by OpenWindMap network stations (Windbird, Pioupiou): average wind, gust, minimum, heading, station state."
+		"fr_FR": "Vent mesuré par les balises des réseaux OpenWindMap (Windbird, Pioupiou) et FFVL : vent moyen, rafale, minimum, direction, et selon la balise température, humidité, pression.",
+		"en_US": "Wind measured by OpenWindMap (Windbird, Pioupiou) and FFVL network stations: average wind, gust, minimum, heading, and depending on the station temperature, humidity, pressure."
 	},
 	"licence": "AGPL",
 	"author": "Sagitaz",
@@ -48,6 +48,9 @@
 		"openwindmap",
 		"pioupiou",
 		"windbird",
-		"balise"
+		"balise",
+		"ffvl",
+		"parapente",
+		"kite"
 	]
 }
