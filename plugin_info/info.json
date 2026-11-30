@@ -1,0 +1,18 @@
+{
+  "id": "eole",
+  "name": "Eole",
+  "description": {
+    "fr_FR": "Vent mesuré par les balises du réseau OpenWindMap (Windbird, Pioupiou) : vent moyen, rafale, minimum, direction, état de la balise.",
+    "en_US": "Wind measured by OpenWindMap network stations (Windbird, Pioupiou): average wind, gust, minimum, heading, station state."
+  },
+  "licence": "AGPL",
+  "author": "sagitaz",
+  "require": "4.4",
+  "category": "weather",
+  "hasDependency": false,
+  "hasOwnDeamon": false,
+  "maxDependancyInstallTime": 0,
+  "changelog": "https://github.com/sagitaz/eole/blob/master/docs/fr_FR/changelog.md",
+  "documentation": "https://github.com/sagitaz/eole/blob/master/docs/fr_FR/index.md",
+  "tags": ["eole", "vent", "wind", "openwindmap", "pioupiou", "windbird", "balise"]
+}
