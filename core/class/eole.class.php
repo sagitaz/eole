@@ -28,6 +28,11 @@ require_once __DIR__ . '/../../../../core/php/core.inc.php';
 class eole extends eqLogic {
 
 	const API_LIVE_URL = 'https://api.openwindmap.org/v1/live/';
+	const API_ALL_URL = 'https://api.openwindmap.org/v1/live/all';
+	/** Durée de cache de la liste de toutes les balises (positions). */
+	const STATIONS_CACHE_LIFETIME = 3600;
+	/** Nombre de balises proposées par la recherche. */
+	const SEARCH_LIMIT = 10;
 	const STATION_URL = 'https://www.openwindmap.org/';
 
 	/** L'API demande au plus un appel par minute et par balise. */
@@ -122,6 +127,107 @@ class eole extends eqLogic {
 		}
 		$date->setTimezone(new DateTimeZone(date_default_timezone_get()));
 		return $date->format('Y-m-d H:i:s');
+	}
+
+	/*     * *********************Recherche de balises************************* */
+
+	/**
+	 * Toutes les balises du réseau, réduites à ce qu'il faut pour les proposer.
+	 * Un seul appel à /v1/live/all par heure, quel que soit le nombre de recherches.
+	 */
+	public static function getAllStations($_forceRefresh = false) {
+		$cacheKey = 'eole::stations';
+		if (!$_forceRefresh) {
+			$cached = cache::byKey($cacheKey)->getValue(null);
+			if (is_array($cached) && count($cached) > 0) {
+				return $cached;
+			}
+		}
+		$http = new com_http(self::API_ALL_URL);
+		$http->setUserAgent('Jeedom eole plugin');
+		$http->setLogError(false);
+		$raw = $http->exec(30, 1);
+		$response = is_json($raw, array());
+		if (!isset($response['data']) || !is_array($response['data'])) {
+			throw new Exception(__('Impossible de récupérer la liste des balises OpenWindMap', __FILE__));
+		}
+		$stations = array();
+		foreach ($response['data'] as $station) {
+			if (!isset($station['id'], $station['location']['latitude'], $station['location']['longitude'])) {
+				continue;
+			}
+			if (!is_numeric($station['location']['latitude']) || !is_numeric($station['location']['longitude'])) {
+				continue;
+			}
+			$stations[] = array(
+				'id' => (string) intval($station['id']),
+				'name' => isset($station['meta']['name']) ? (string) $station['meta']['name'] : '#' . intval($station['id']),
+				'latitude' => floatval($station['location']['latitude']),
+				'longitude' => floatval($station['location']['longitude']),
+				'state' => isset($station['status']['state']) ? $station['status']['state'] : null,
+				'measurements_date' => isset($station['measurements']['date']) ? $station['measurements']['date'] : null,
+			);
+		}
+		log::add(__CLASS__, 'debug', count($stations) . ' ' . __('balises dans la liste OpenWindMap', __FILE__));
+		cache::set($cacheKey, $stations, self::STATIONS_CACHE_LIFETIME);
+		return $stations;
+	}
+
+	/** Position renseignée dans la configuration de Jeedom, ou null. */
+	public static function getJeedomPosition() {
+		$latitude = config::byKey('info::latitude');
+		$longitude = config::byKey('info::longitude');
+		if (!is_numeric($latitude) || !is_numeric($longitude) || (floatval($latitude) == 0 && floatval($longitude) == 0)) {
+			return null;
+		}
+		return array('latitude' => floatval($latitude), 'longitude' => floatval($longitude));
+	}
+
+	/** Distance en km entre deux points (formule de haversine). */
+	public static function distanceKm($_lat1, $_lon1, $_lat2, $_lon2) {
+		$earthRadius = 6371.0;
+		$dLat = deg2rad($_lat2 - $_lat1);
+		$dLon = deg2rad($_lon2 - $_lon1);
+		$a = sin($dLat / 2) * sin($dLat / 2) + cos(deg2rad($_lat1)) * cos(deg2rad($_lat2)) * sin($dLon / 2) * sin($dLon / 2);
+		return $earthRadius * 2 * atan2(sqrt($a), sqrt(1 - $a));
+	}
+
+	/**
+	 * Les balises les plus proches d'un point, de la plus proche à la plus lointaine.
+	 * Chaque balise indique si un équipement l'utilise déjà.
+	 */
+	public static function searchStations($_latitude, $_longitude, $_limit = self::SEARCH_LIMIT, $_stations = null) {
+		if (!is_numeric($_latitude) || !is_numeric($_longitude)) {
+			throw new Exception(__('Coordonnées invalides', __FILE__));
+		}
+		$latitude = floatval($_latitude);
+		$longitude = floatval($_longitude);
+		if ($latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180) {
+			throw new Exception(__('Coordonnées hors limites : latitude entre -90 et 90, longitude entre -180 et 180', __FILE__));
+		}
+		$stations = is_array($_stations) ? $_stations : self::getAllStations();
+		foreach ($stations as &$station) {
+			$station['distance'] = round(self::distanceKm($latitude, $longitude, $station['latitude'], $station['longitude']), 1);
+		}
+		unset($station);
+		usort($stations, function ($a, $b) {
+			return $a['distance'] <=> $b['distance'];
+		});
+		$stations = array_slice($stations, 0, max(1, intval($_limit)));
+
+		$usedBy = array();
+		foreach (eqLogic::byType(__CLASS__) as $eqLogic) {
+			$stationId = self::normalizeStationId($eqLogic->getConfiguration('station_id'));
+			if ($stationId !== '') {
+				$usedBy[$stationId] = array('id' => $eqLogic->getId(), 'name' => $eqLogic->getHumanName());
+			}
+		}
+		foreach ($stations as &$station) {
+			$station['used_by'] = isset($usedBy[$station['id']]) ? $usedBy[$station['id']] : null;
+			$station['measurements_date'] = self::isoToLocal($station['measurements_date']);
+		}
+		unset($station);
+		return $stations;
 	}
 
 	/** Version lue dans plugin_info/info.json (clé pluginVersion). */

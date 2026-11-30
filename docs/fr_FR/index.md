@@ -11,8 +11,14 @@ Récupère le vent mesuré par une balise du réseau coopératif [OpenWindMap](h
 ## Configuration
 
 1. Ajouter un équipement.
-2. Renseigner le **numéro de la balise** : c'est le nombre dans son adresse, par exemple `2057` pour
-   `openwindmap.org/windbird-2057`.
+2. Choisir la balise :
+   - soit avec la **recherche** : autour de la position de Jeedom (Réglages > Système > Configuration >
+     Informations) ou de coordonnées saisies à la main, le plugin propose les **10 balises les plus
+     proches**, de la plus proche à la plus lointaine, avec leur distance, leur état et leur dernière
+     mesure. Cliquer sur **Choisir** remplit le numéro. Une balise déjà utilisée par un autre équipement est
+     signalée et ne peut pas être choisie ;
+   - soit en saisissant directement son **numéro** : c'est le nombre dans son adresse, par exemple `2057`
+     pour `openwindmap.org/windbird-2057`.
 3. Sauvegarder : les commandes sont créées et une première lecture est faite.
 
 Une balise ne peut être associée qu'à **un seul équipement** : la sauvegarde est refusée si le numéro est
@@ -45,6 +51,9 @@ déjà utilisé, et la duplication d'équipement est désactivée.
 - `measurements.pressure` n'est pas repris : l'API le renvoie toujours vide.
 
 ## Rafraîchissement
+
+La liste de toutes les balises, utilisée par la recherche, est gardée en cache une heure.
+
 
 Le cron du plugin tourne chaque minute mais n'appelle l'API que lorsqu'une nouvelle mesure est attendue
 (4 minutes après la précédente). Toutes les mesures sont lues, avec un retard d'une minute au plus, et la

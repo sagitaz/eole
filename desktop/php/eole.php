@@ -127,6 +127,47 @@ $eqLogics = eqLogic::byType($plugin->getId());
 									<input type="number" min="1" step="1" class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="station_id" placeholder="2057">
 								</div>
 							</div>
+
+							<!-- Recherche des balises proches : rien n'est enregistré, seul le numéro choisi l'est -->
+							<div class="form-group">
+								<label class="col-sm-4 control-label">{{Rechercher autour de}}
+									<sup><i class="fas fa-question-circle tooltips" title="{{Propose les 10 balises les plus proches, de la plus proche à la plus lointaine. La position de Jeedom se règle dans Réglages > Système > Configuration > Informations.}}"></i></sup>
+								</label>
+								<div class="col-sm-6">
+									<label class="radio-inline"><input type="radio" name="eole_searchFrom" value="jeedom" checked> {{Position de Jeedom}}</label>
+									<label class="radio-inline"><input type="radio" name="eole_searchFrom" value="manual"> {{Coordonnées manuelles}}</label>
+								</div>
+							</div>
+							<div class="form-group">
+								<label class="col-sm-4 control-label">{{Latitude, longitude}}</label>
+								<div class="col-sm-6">
+									<div class="input-group">
+										<input type="number" step="any" min="-90" max="90" class="form-control roundedLeft" id="eole_searchLatitude" placeholder="{{Latitude, ex. 42.97}}" disabled>
+										<span class="input-group-addon" style="width:0;padding:0;border:0;"></span>
+										<input type="number" step="any" min="-180" max="180" class="form-control" id="eole_searchLongitude" placeholder="{{Longitude, ex. 0.41}}" disabled>
+										<span class="input-group-btn">
+											<a class="btn btn-primary roundedRight" id="bt_eoleSearch"><i class="fas fa-search-location"></i> {{Rechercher}}</a>
+										</span>
+									</div>
+								</div>
+							</div>
+							<div class="form-group">
+								<div class="col-sm-offset-1 col-sm-10">
+									<div id="eole_searchMessage"></div>
+									<table class="table table-condensed table-bordered" id="table_eoleStations" style="display:none;">
+										<thead>
+											<tr>
+												<th>{{Balise}}</th>
+												<th class="text-right">{{Distance}}</th>
+												<th>{{État}}</th>
+												<th>{{Dernière mesure}}</th>
+												<th></th>
+											</tr>
+										</thead>
+										<tbody></tbody>
+									</table>
+								</div>
+							</div>
 						</div>
 
 						<div class="col-lg-6">

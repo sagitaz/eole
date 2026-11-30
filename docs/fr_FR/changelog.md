@@ -1,5 +1,9 @@
 # Changelog Eole
 
+## 0.2.0 (beta)
+
+- Recherche des 10 balises les plus proches, autour de la position de Jeedom ou de coordonnées saisies.
+
 ## 0.1.0 (beta)
 
 - Équipement par balise OpenWindMap, commandes reprenant les clés de l'API live, commande JSON brute.
