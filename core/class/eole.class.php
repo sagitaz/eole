@@ -238,7 +238,7 @@ class eole extends eqLogic {
 		$http->setLogError(false);
 		$http->setCURLOPT(array(CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 5));
 		$raw = $http->exec($_timeout, 1);
-		$json = is_json($raw, null);
+		$json = is_string($raw) ? json_decode($raw, true, 512, JSON_BIGINT_AS_STRING) : null;
 		if (!is_array($json)) {
 			throw new Exception(__('Réponse inattendue de', __FILE__) . ' ' . $_url . ' : ' . substr((string) $raw, 0, 200));
 		}

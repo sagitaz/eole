@@ -117,6 +117,7 @@ Pioupiou que les Windbird.
 
 - Wind data (c) contributors of the OpenWindMap wind network <https://www.openwindmap.org>, sous
   [Community License](https://api.openwindmap.org/data-licensing).
+  
 - Données FFVL : Fédération Française de Vol Libre, jeu de données
   [Réseau de balises météo de la FFVL](https://www.data.gouv.fr/datasets/reseau-de-balises-meteo-de-la-ffvl-federation-francaise-de-vol-libre),
   sous [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
