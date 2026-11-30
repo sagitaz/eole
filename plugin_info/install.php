@@ -18,10 +18,12 @@
 require_once __DIR__ . '/../../../core/php/core.inc.php';
 
 function eole_install() {
+	config::save('pluginVersion', eole::getPluginVersion(), 'eole');
 }
 
 /** Ajoute les commandes apparues dans une nouvelle version. */
 function eole_update() {
+	config::save('pluginVersion', eole::getPluginVersion(), 'eole');
 	foreach (eqLogic::byType('eole') as $eqLogic) {
 		$eqLogic->createCommands();
 	}

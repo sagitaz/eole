@@ -1,18 +1,53 @@
 {
-  "id": "eole",
-  "name": "Eole",
-  "description": {
-    "fr_FR": "Vent mesuré par les balises du réseau OpenWindMap (Windbird, Pioupiou) : vent moyen, rafale, minimum, direction, état de la balise.",
-    "en_US": "Wind measured by OpenWindMap network stations (Windbird, Pioupiou): average wind, gust, minimum, heading, station state."
-  },
-  "licence": "AGPL",
-  "author": "sagitaz",
-  "require": "4.4",
-  "category": "weather",
-  "hasDependency": false,
-  "hasOwnDeamon": false,
-  "maxDependancyInstallTime": 0,
-  "changelog": "https://github.com/sagitaz/eole/blob/master/docs/fr_FR/changelog.md",
-  "documentation": "https://github.com/sagitaz/eole/blob/master/docs/fr_FR/index.md",
-  "tags": ["eole", "vent", "wind", "openwindmap", "pioupiou", "windbird", "balise"]
+	"id": "eole",
+	"name": "Eole",
+	"pluginVersion": "0.1.0",
+	"description": {
+		"fr_FR": "Vent mesuré par les balises du réseau OpenWindMap (Windbird, Pioupiou) : vent moyen, rafale, minimum, direction, état de la balise.",
+		"en_US": "Wind measured by OpenWindMap network stations (Windbird, Pioupiou): average wind, gust, minimum, heading, station state."
+	},
+	"licence": "AGPL",
+	"author": "Sagitaz",
+	"require": "4.5",
+	"os": {
+		"min": "12",
+		"max": ""
+	},
+	"category": "weather",
+	"hasDependency": false,
+	"hasOwnDeamon": false,
+	"maxDependancyInstallTime": 0,
+	"changelog_beta": "https://sagitaz.github.io/eole/#language#/changelog",
+	"changelog": "https://sagitaz.github.io/eole/#language#/changelog",
+	"documentation_beta": "https://sagitaz.github.io/eole/#language#/",
+	"documentation": "https://sagitaz.github.io/eole/#language#/",
+	"link": {
+		"forum": "https://community.jeedom.com/tag/plugin-eole"
+	},
+	"language": [
+		"de_DE",
+		"en_US",
+		"es_ES",
+		"fr_FR",
+		"it_IT",
+		"pt_PT"
+	],
+	"compatibility": [
+		"smart",
+		"luna",
+		"atlas",
+		"rpi",
+		"docker",
+		"diy",
+		"mobile"
+	],
+	"tags": [
+		"eole",
+		"vent",
+		"wind",
+		"openwindmap",
+		"pioupiou",
+		"windbird",
+		"balise"
+	]
 }

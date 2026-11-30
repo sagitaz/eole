@@ -124,6 +124,20 @@ class eole extends eqLogic {
 		return $date->format('Y-m-d H:i:s');
 	}
 
+	/** Version lue dans plugin_info/info.json (clé pluginVersion). */
+	public static function getPluginVersion() {
+		$pluginVersion = '0.0.0';
+		$file = __DIR__ . '/../../plugin_info/info.json';
+		$data = file_exists($file) ? json_decode(file_get_contents($file), true) : null;
+		if (is_array($data) && isset($data['pluginVersion'])) {
+			$pluginVersion = $data['pluginVersion'];
+		} else {
+			log::add(__CLASS__, 'warning', '[Plugin-Version] ' . __('Impossible de lire la version dans info.json', __FILE__));
+		}
+		log::add(__CLASS__, 'info', '[Plugin-Version] PluginVersion :: ' . $pluginVersion);
+		return $pluginVersion;
+	}
+
 	/*     * *********************Méthodes d'instance************************* */
 
 	/** Copie désactivée : une balise ne doit avoir qu'un équipement. */

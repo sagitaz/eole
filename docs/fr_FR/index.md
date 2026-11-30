@@ -3,6 +3,11 @@
 Récupère le vent mesuré par une balise du réseau coopératif [OpenWindMap](https://www.openwindmap.org)
 (Windbird, Pioupiou). Pas de widget dédié, pas de démon, pas de dépendance.
 
+## Prérequis
+
+- Jeedom 4.5 ou plus récent.
+- Debian 12 ou plus récent.
+
 ## Configuration
 
 1. Ajouter un équipement.

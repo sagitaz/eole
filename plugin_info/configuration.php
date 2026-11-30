@@ -17,13 +17,21 @@
 
 require_once __DIR__ . '/../../../core/php/core.inc.php';
 include_file('core', 'authentification', 'php');
-if (!isConnect()) {
+if (!isConnect('admin')) {
 	include_file('desktop', '404', 'php');
 	die();
 }
 ?>
 <form class="form-horizontal">
 	<fieldset>
+		<div class="form-group">
+			<label class="col-md-4 control-label">{{Version Plugin}}
+				<sup><i class="fas fa-question-circle tooltips" title="{{Version du Plugin (A indiquer sur Community)}}"></i></sup>
+			</label>
+			<div class="col-lg-2">
+				<input class="configKey form-control" data-l1key="pluginVersion" readonly />
+			</div>
+		</div>
 		<div class="alert alert-info">
 			{{Les données de vent proviennent du réseau coopératif OpenWindMap, sous licence Community License.}}
 			<br/>Wind data (c) contributors of the OpenWindMap wind network
