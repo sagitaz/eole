@@ -52,6 +52,16 @@ limite d'un appel par minute et par balise demandée par OpenWindMap est respect
 plus, les appels s'espacent (toutes les 5 minutes après 15 minutes de silence, toutes les 15 minutes
 après une heure).
 
+## Remerciements et plugin PiouPiou
+
+Merci à **theju**, qui a créé le plugin **PiouPiou**, le premier à apporter les balises de vent de ce
+réseau dans Jeedom.
+
+Ce plugin n'est plus maintenu depuis 2021 et ne s'installe plus. Depuis la faillite de son fabricant, le
+réseau Pioupiou est repris par la coopérative OpenWindMap, qui a aussi lancé les balises Windbird. Eole
+prend la suite : il utilise l'API actuelle d'OpenWindMap et gère aussi bien les anciennes balises
+Pioupiou que les Windbird.
+
 ## Licence des données
 
 Wind data (c) contributors of the OpenWindMap wind network <https://www.openwindmap.org>, sous
