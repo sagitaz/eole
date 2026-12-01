@@ -4,7 +4,11 @@
 	"pluginVersion": "0.3.0",
 	"description": {
 		"fr_FR": "Vent mesuré par les balises des réseaux OpenWindMap (Windbird, Pioupiou) et FFVL : vent moyen, rafale, minimum, direction, et selon la balise température, humidité, pression.",
-		"en_US": "Wind measured by OpenWindMap (Windbird, Pioupiou) and FFVL network stations: average wind, gust, minimum, heading, and depending on the station temperature, humidity, pressure."
+		"en_US": "Wind measured by OpenWindMap (Windbird, Pioupiou) and FFVL network stations: average wind, gust, minimum, heading, and depending on the station temperature, humidity, pressure.",
+		"es_ES": "Viento medido por las balizas de las redes OpenWindMap (Windbird, Pioupiou) y FFVL: viento medio, rachas, mínimo, dirección y, según la baliza, temperatura, humedad y presión.",
+		"de_DE": "Windmessungen der Stationen der Netzwerke OpenWindMap (Windbird, Pioupiou) und FFVL: Durchschnittswindgeschwindigkeit, Windböen, Mindestwindgeschwindigkeit, Windrichtung sowie – je nach Station – Temperatur, Luftfeuchtigkeit und Luftdruck.",
+		"it_IT": "Vento misurato dai sensori delle reti OpenWindMap (Windbird, Pioupiou) e FFVL: velocità media, raffiche, valore minimo, direzione e, a seconda del sensore, temperatura, umidità e pressione.",
+		"pt_PT": "Vento medido pelas estações das redes OpenWindMap (Windbird, Pioupiou) e FFVL: vento médio, rajadas, valor mínimo, direção e, dependendo da estação, temperatura, humidade e pressão."
 	},
 	"licence": "AGPL",
 	"author": "Sagitaz",
