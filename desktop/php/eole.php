@@ -74,7 +74,7 @@ $eqLogics = eqLogic::byType($plugin->getId());
 			<div role="tabpanel" class="tab-pane active" id="eqlogictab">
 				<form class="form-horizontal">
 					<fieldset>
-						<div class="col-lg-6">
+						<div class="col-lg-8">
 							<legend><i class="fas fa-wrench"></i> {{Paramètres généraux}}</legend>
 							<div class="form-group">
 								<label class="col-sm-4 control-label">{{Nom de l'équipement}}</label>
@@ -182,7 +182,7 @@ $eqLogics = eqLogic::byType($plugin->getId());
 							</div>
 						</div>
 
-						<div class="col-lg-6">
+						<div class="col-lg-4">
 							<legend><i class="fas fa-info"></i> {{Informations}}</legend>
 							<div class="form-group">
 								<div class="col-sm-12">
