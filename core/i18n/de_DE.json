@@ -122,7 +122,7 @@
         "État": "Status"
     },
     "plugins\/eole\/plugin_info\/configuration.php": {
-        "Données FFVL : Fédération Française de Vol Libre, Licence Ouverte 2.0": "Daten der FFVL: Französischer Verband für Freiflug, Open-Lizenz 2.0",
+        "Données FFVL : Fédération Française de Vol Libre, Licence Ouverte 2.0": "Daten der FFVL: Fédération Française de Vol Libre, Open-Lizenz 2.0",
         "Le plugin lit les mesures au fil de l'eau, sans démon : toutes les 4 minutes environ pour OpenWindMap (au plus un appel par minute et par balise), toutes les 5 minutes pour la FFVL (un seul téléchargement pour toutes les balises).": "Das Plugin liest die Messwerte in Echtzeit aus, ohne Daemon: etwa alle 4 Minuten für OpenWindMap (höchstens ein Abruf pro Minute und Sendemast), alle 5 Minuten für die FFVL (ein einziger Download für alle Sendemasten).",
         "Les données de vent proviennent de deux réseaux :": "Die Winddaten stammen aus zwei Netzwerken:",
         "Version Plugin": "Plugin-Version",
