@@ -1,7 +1,7 @@
 {
 	"id": "eole",
 	"name": "Eole",
-	"pluginVersion": "0.3.0",
+	"pluginVersion": "0.3.1",
 	"description": {
 		"fr_FR": "Vent mesuré par les balises des réseaux OpenWindMap (Windbird, Pioupiou) et FFVL : vent moyen, rafale, minimum, direction, et selon la balise température, humidité, pression.",
 		"en_US": "Wind measured by OpenWindMap (Windbird, Pioupiou) and FFVL network stations: average wind, gust, minimum, heading, and depending on the station temperature, humidity, pressure.",
@@ -37,10 +37,7 @@
 		"pt_PT"
 	],
 	"compatibility": [
-		"smart",
-		"luna",
 		"atlas",
-		"rpi",
 		"docker",
 		"diy",
 		"mobile"
