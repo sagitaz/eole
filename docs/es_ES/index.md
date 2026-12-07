@@ -6,7 +6,7 @@ Recupera los datos de viento medidos por una baliza de una de estas dos redes:
 - la [red de balizas de la FFVL](https://www.data.gouv.fr/datasets/reseau-de-balises-meteo-de-la-ffvl-federation-francaise-de-vol-libre)
 (Federación Francesa de Vuelo Libre), más de 600 balizas en los lugares de vuelo libre y kitesurf o en sus alrededores.
 
-Sin widgets específicos, sin servicios en segundo plano, sin dependencias.
+Widget de brújula integrado, sin demonios, sin dependencias.
 
 ## Requisitos previos
 
@@ -91,6 +91,24 @@ OpenWindMap.
 
 En ambas redes, la dirección indica **de dónde viene** el viento (0° = norte). Las fechas se convierten
 en el entorno de Jeedom, y los datos se registran a la hora en que se realizan las mediciones, no a la hora en que se consultan.
+
+## Widget
+
+El complemento tiene su propio widget, tanto en el panel de control como en la versión móvil:
+
+- una **brújula** cuya aguja indica en qué dirección sopla el viento: un viento del norte (0°) da una
+flecha que parte del norte y apunta hacia el sur;
+- el **viento medio** en términos generales, la dirección indicada claramente y en grados (p. ej., `NNE 22°`), la **ráfaga** y el
+**viento mínimo**;
+- para las balizas FFVL, la **temperatura**, la **humedad** y la **presión**, si la baliza las mide
+y si el control está visible;
+- el **estado** del baliza (conectado/desconectado para OpenWindMap, en servicio/en mantenimiento para la
+FFVL) y la **hora de la medición**. Esta se vuelve de color naranja y la flecha se atenúa cuando la última
+La medición se realizó hace más de 30 minutos.
+
+Los valores se actualizan en tiempo real, sin necesidad de recargar la página. Para volver a la vista estándar de
+Jeedom (un mosaico por comando), desmarca **Plantilla de widget** en la configuración avanzada de
+el equipamiento.
 
 ## Actualización
 

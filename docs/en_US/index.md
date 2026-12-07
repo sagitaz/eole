@@ -6,7 +6,7 @@ Retrieves the wind data measured by a sensor from one of these two networks:
 - the [FFVL beacon network](https://www.data.gouv.fr/datasets/reseau-de-balises-meteo-de-la-ffvl-federation-francaise-de-vol-libre)
 (French Free Flight Federation), more than 600 beacons at or near free flight and kite sites.
 
-No dedicated widget, no daemon, no dependencies.
+Built-in compass widget—no daemons, no dependencies.
 
 ## Prerequisites
 
@@ -91,6 +91,24 @@ OpenWindMap.
 
 In both networks, the direction indicates **where** the wind is coming from (0° = north). The dates are converted
 in the Jeedom time zone, and measurements are logged at the time they were taken, not at the time they were read.
+
+## Widget
+
+The plugin has its own widget, both on the dashboard and in the mobile version:
+
+- a **compass** whose needle indicates the direction of the wind: a north wind (0°) gives a
+an arrow pointing from north to south;
+- the **average wind speed** (roughly), the wind direction stated clearly and in degrees (e.g., `NNE 22°`), the **gust**, and the
+**minimum wind**;
+- for FFVL transmitters: **temperature**, **humidity**, and **pressure**, if the transmitter measures them
+and if the command is visible;
+- the **status** of the beacon (online/offline for OpenWindMap, in service/under maintenance for the
+FFVL) and the **measurement time**. The display turns orange, and the arrow fades, when the last
+The measurement was taken more than 30 minutes ago.
+
+Values are updated in real time, without reloading the page. To return to the standard view of
+Jeedom (one tile per command), uncheck **Widget Template** in the advanced settings of
+equipment.
 
 ## Refresh
 
