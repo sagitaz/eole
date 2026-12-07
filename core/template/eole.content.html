@@ -1,0 +1,163 @@
+<div class="eole-content">
+	<div class="eole-main">
+		<svg class="eole-compass" viewBox="0 0 100 100" role="img" aria-label="{{Direction du vent}}">
+			<circle class="eole-dial" cx="50" cy="50" r="46"/>
+			<g class="eole-ticks">
+				<line x1="50" y1="4" x2="50" y2="9"/>
+				<line x1="50" y1="4" x2="50" y2="9" transform="rotate(45 50 50)"/>
+				<line x1="50" y1="4" x2="50" y2="9" transform="rotate(90 50 50)"/>
+				<line x1="50" y1="4" x2="50" y2="9" transform="rotate(135 50 50)"/>
+				<line x1="50" y1="4" x2="50" y2="9" transform="rotate(180 50 50)"/>
+				<line x1="50" y1="4" x2="50" y2="9" transform="rotate(225 50 50)"/>
+				<line x1="50" y1="4" x2="50" y2="9" transform="rotate(270 50 50)"/>
+				<line x1="50" y1="4" x2="50" y2="9" transform="rotate(315 50 50)"/>
+			</g>
+			<text x="50" y="18">{{N}}</text>
+			<text x="82" y="50">{{E}}</text>
+			<text x="50" y="82">{{S}}</text>
+			<text x="18" y="50">{{O}}</text>
+			<g class="eole-arrow" data-eole="arrow">
+				<circle cx="50" cy="29" r="3"/>
+				<line x1="50" y1="29" x2="50" y2="62"/>
+				<polygon points="50,72 43,60 57,60"/>
+			</g>
+		</svg>
+		<div class="eole-wind">
+			<div class="eole-avg" title="{{Vent moyen}}"><span data-eole="text" data-cmd_id="#wind_speed_avg_id#" data-value="#wind_speed_avg#"></span><small> km/h</small></div>
+			<div title="{{Direction du vent}}"><span data-eole="heading" data-cmd_id="#wind_heading_id#" data-value="#wind_heading#"></span></div>
+			<div class="eole-secondary">
+				<span title="{{Rafale}}">{{Rafale}} <span data-eole="text" data-cmd_id="#wind_speed_max_id#" data-value="#wind_speed_max#"></span></span>
+				<span title="{{Vent minimum}}">{{Min.}} <span data-eole="text" data-cmd_id="#wind_speed_min_id#" data-value="#wind_speed_min#"></span></span>
+			</div>
+		</div>
+	</div>
+	<div class="eole-extras">#extras#</div>
+	<div class="eole-footer">
+		<span data-eole="status" data-kind="#status_kind#" data-cmd_id="#status_id#" data-value="#status#"></span>
+		<span class="eole-date" title="{{Date de la mesure}}"><i class="far fa-clock"></i> <span data-eole="date" data-cmd_id="#measurements_date_id#" data-value="#measurements_date#"></span></span>
+	</div>
+</div>
+<style>
+	.eole-widget .eole-content { padding: 2px 8px 4px; }
+	.eole-widget .eole-main { display: flex; align-items: center; justify-content: center; gap: 12px; }
+	.eole-widget .eole-compass { width: 92px; height: 92px; flex-shrink: 0; }
+	.eole-widget .eole-dial { fill: rgba(128, 128, 128, 0.08); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1.5; }
+	.eole-widget .eole-ticks line { stroke: currentColor; stroke-opacity: 0.5; stroke-width: 1.5; }
+	.eole-widget .eole-compass text { fill: currentColor; font-size: 11px; font-weight: bold; text-anchor: middle; dominant-baseline: central; }
+	.eole-widget .eole-arrow { fill: var(--link-color, #94ca02); stroke: var(--link-color, #94ca02); stroke-width: 4; stroke-linecap: round; transform-box: view-box; transform-origin: 50px 50px; transition: transform 0.6s ease; }
+	.eole-widget .eole-arrow polygon { stroke-width: 1; stroke-linejoin: round; }
+	.eole-widget .eole-wind { text-align: left; line-height: 1.3; }
+	.eole-widget .eole-avg { font-size: 2em; font-weight: bold; line-height: 1.1; }
+	.eole-widget .eole-avg small { font-size: 0.45em; font-weight: normal; }
+	.eole-widget .eole-secondary span + span { margin-left: 8px; }
+	.eole-widget .eole-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; margin-top: 4px; }
+	.eole-widget .eole-extras:empty { display: none; }
+	.eole-widget .eole-footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 0.85em; }
+	.eole-widget .eole-ok { color: var(--al-success-color, #5cb85c); }
+	.eole-widget .eole-ko { color: var(--al-danger-color, #d9534f); }
+	.eole-widget.eole-stale .eole-date { color: var(--al-warning-color, #f0ad4e); }
+	.eole-widget.eole-stale .eole-arrow { opacity: 0.4; }
+</style>
+<script>
+	(function() {
+		const widget = document.querySelector('.eqLogic[data-eqLogic_uid="#uid#"]')
+		if (!widget) {
+			return
+		}
+		const cardinals = '{{N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO}}'.split(',')
+		const staleAfterMinutes = 30
+		let arrowAngle = null
+		let measurementDate = ''
+
+		function isEmpty(value) {
+			return value === undefined || value === null || String(value).trim() === ''
+		}
+
+		// Les dates des commandes sont dans le fuseau de Jeedom : même correction que le core.
+		function serverNow() {
+			const front = window.jeeFrontEnd || {}
+			if (typeof front.serverTZoffsetMin != 'number') {
+				return new Date()
+			}
+			return new Date(Date.now() + (new Date().getTimezoneOffset() + front.serverTZoffsetMin) * 60000 + (front.clientServerDiffDatetime || 0))
+		}
+
+		function parseDate(value) {
+			const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(String(value))
+			return match ? new Date(match[1], match[2] - 1, match[3], match[4], match[5]) : null
+		}
+
+		function refreshStale() {
+			const date = parseDate(measurementDate)
+			widget.classList.toggle('eole-stale', date !== null && serverNow() - date > staleAfterMinutes * 60000)
+		}
+
+		const renderers = {
+			text: function(element, value) {
+				element.textContent = isEmpty(value) ? '-' : value
+			},
+			heading: function(element, value) {
+				const arrow = widget.querySelector('[data-eole="arrow"]')
+				const heading = parseFloat(value)
+				if (isNaN(heading)) {
+					element.textContent = '-'
+					arrow.style.display = 'none'
+					return
+				}
+				// Rotation par le plus court chemin : 350° -> 10° tourne de 20°, pas de 340°.
+				arrowAngle = arrowAngle === null ? heading : arrowAngle + ((heading - arrowAngle) % 360 + 540) % 360 - 180
+				arrow.style.display = ''
+				arrow.style.transform = 'rotate(' + arrowAngle + 'deg)'
+				element.textContent = cardinals[Math.round(heading / 22.5) % 16] + ' ' + Math.round(heading) + '°'
+			},
+			date: function(element, value) {
+				measurementDate = value
+				const date = parseDate(value)
+				if (date === null) {
+					element.textContent = '-'
+					return
+				}
+				const time = String(value).substr(11, 5)
+				const isToday = date.toDateString() == serverNow().toDateString()
+				element.textContent = isToday ? time : String(value).substr(8, 2) + '/' + String(value).substr(5, 2) + ' ' + time
+				element.title = value
+				refreshStale()
+			},
+			status: function(element, value) {
+				if (isEmpty(value)) {
+					element.innerHTML = ''
+					return
+				}
+				const active = value == 1
+				const isOk = element.dataset.kind == 'maintenance' ? !active : active
+				const labels = element.dataset.kind == 'maintenance'
+					? { ok: '{{En service}}', ko: '{{En maintenance}}' }
+					: { ok: '{{En ligne}}', ko: '{{Hors ligne}}' }
+				element.className = isOk ? 'eole-ok' : 'eole-ko'
+				element.innerHTML = '<i class="fas fa-circle"></i> ' + (isOk ? labels.ok : labels.ko)
+			}
+		}
+
+		widget.querySelectorAll('[data-eole][data-cmd_id]').forEach(function(element) {
+			const render = renderers[element.dataset.eole]
+			render(element, element.dataset.value)
+			// Le core ignore une fonction dont le code est identique à une déjà enregistrée :
+			// l'uid dans le corps la rend propre à cet affichage du widget.
+			jeedom.cmd.addUpdateFunction(element.dataset.cmd_id, function(_options) {
+				if (!document.querySelector('.eqLogic[data-eqLogic_uid="#uid#"]')) {
+					return
+				}
+				render(element, _options.display_value)
+			})
+		})
+
+		// Sans nouvelle mesure, aucun événement n'arrive : on revérifie l'ancienneté chaque minute.
+		const staleTimer = setInterval(function() {
+			if (!widget.isConnected) {
+				clearInterval(staleTimer)
+				return
+			}
+			refreshStale()
+		}, 60000)
+	})()
+</script>

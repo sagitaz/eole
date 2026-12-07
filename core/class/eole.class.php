@@ -53,7 +53,14 @@ class eole extends eqLogic {
 	const SEARCH_LIMIT = 10;
 
 	/** Commandes visibles par défaut. */
-	const VISIBLE_COMMANDS = array('wind_speed_avg', 'wind_speed_max', 'wind_heading', 'state', 'temperature');
+	const VISIBLE_COMMANDS = array('wind_speed_avg', 'wind_speed_max', 'wind_heading', 'state', 'temperature', 'hydrometrie', 'pression');
+
+	/** Mesures FFVL ajoutées sous la boussole quand elles existent et sont visibles, avec leur icône. */
+	const WIDGET_EXTRAS = array(
+		'temperature' => 'fas fa-thermometer-half',
+		'hydrometrie' => 'fas fa-tint',
+		'pression' => 'fas fa-tachometer-alt',
+	);
 
 	/*     * ***********************Définition des commandes*************************** */
 
@@ -625,7 +632,7 @@ class eole extends eqLogic {
 			throw new Exception(__('Réponse inattendue de l\'API pour la balise', __FILE__) . ' ' . $_stationId . ' : ' . substr($result['raw'], 0, 200));
 		}
 		$data = $result['json']['data'];
-		log::add(__CLASS__, 'debug', $this->getHumanName() . ' ' . $result['raw']);
+		log::add(__CLASS__, 'debug', $this->getHumanName() . ' ' . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
 		$blockDates = array();
 		foreach (array('measurements', 'status', 'location') as $block) {
@@ -673,7 +680,7 @@ class eole extends eqLogic {
 			log::add(__CLASS__, 'warning', $this->getHumanName() . ' ' . $e->getMessage());
 		}
 		$data = array('releve' => $releve, 'balise' => $balise);
-		log::add(__CLASS__, 'debug', $this->getHumanName() . ' ' . json_encode($releve));
+		log::add(__CLASS__, 'debug', $this->getHumanName() . ' ' . json_encode($releve, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
 		$collectDate = isset($releve['date']) ? self::isoToLocal($releve['date']) : null;
 		$order = 0;
@@ -693,6 +700,53 @@ class eole extends eqLogic {
 			$this->checkAndUpdateCmd($logicalId, $value, !empty($def['date']) ? $collectDate : null);
 		}
 		return $data;
+	}
+
+	/**
+	 * Widget boussole : direction, vent moyen, rafale, minimum, état et date de la mesure,
+	 * plus température, humidité et pression pour les balises FFVL qui les mesurent.
+	 * Décocher « Template de widget » dans la configuration avancée rend l'affichage standard.
+	 */
+	public function toHtml($_version = 'dashboard') {
+		if ($this->getDisplay('widgetTmpl', 1) == 0) {
+			return parent::toHtml($_version);
+		}
+		$replace = $this->preToHtml($_version);
+		if (!is_array($replace)) {
+			return $replace;
+		}
+		$version = jeedom::versionAlias($_version);
+
+		foreach (array('wind_speed_avg', 'wind_speed_max', 'wind_speed_min', 'wind_heading', 'measurements_date') as $logicalId) {
+			$this->addWidgetValue($replace, $logicalId, $logicalId);
+		}
+		$isFfvl = $this->getSource() == self::SOURCE_FFVL;
+		$this->addWidgetValue($replace, 'status', $isFfvl ? 'en_maintenance' : 'state');
+		$replace['#status_kind#'] = $isFfvl ? 'maintenance' : 'online';
+
+		$extras = '';
+		foreach (self::WIDGET_EXTRAS as $logicalId => $icon) {
+			$cmd = $this->getCmd('info', $logicalId);
+			if (!is_object($cmd) || $cmd->getIsVisible() != 1) {
+				continue;
+			}
+			$extras .= '<span class="eole-extra" title="' . htmlspecialchars($cmd->getName()) . '"><i class="' . $icon . '"></i> '
+				. '<span data-eole="text" data-cmd_id="' . $cmd->getId() . '" data-value="' . htmlspecialchars((string) $cmd->execCmd()) . '"></span> '
+				. htmlspecialchars($cmd->getUnite()) . '</span>';
+		}
+		$replace['#extras#'] = $extras;
+
+		$templateDir = __DIR__ . '/../template/';
+		$content = translate::exec(file_get_contents($templateDir . 'eole.content.html'), 'plugins/eole/core/template/eole.content.html');
+		$frame = translate::exec(getTemplate('core', $version, 'eole', __CLASS__), 'plugins/eole/core/template/' . $version . '/eole.html');
+		return $this->postToHtml($_version, template_replace($replace, str_replace('#eole_content#', $content, $frame)));
+	}
+
+	/** Renseigne #<clé>_id# et #<clé># (valeur échappée) pour une commande info du widget. */
+	private function addWidgetValue(array &$_replace, $_key, $_logicalId) {
+		$cmd = $this->getCmd('info', $_logicalId);
+		$_replace['#' . $_key . '_id#'] = is_object($cmd) ? $cmd->getId() : '';
+		$_replace['#' . $_key . '#'] = is_object($cmd) ? htmlspecialchars((string) $cmd->execCmd()) : '';
 	}
 
 	/** Valeur au bout d'un chemin de clés, ou null. */

@@ -49,6 +49,13 @@
         "est déjà utilisée par l\\'équipement": "is already used by the equipment",
         "relevés": "readings"
     },
+    "plugins\/eole\/core\/template\/eole.content.html": {
+        "N": "N",
+        "E": "E",
+        "S": "S",
+        "O": "W",
+        "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO": "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSW,SW,WSW,W,WNW,NW,NNW"
+    },
     "plugins\/eole\/desktop\/js\/eole.js": {
         "Afficher": "Show",
         "Aucune balise trouvée": "No tags found",

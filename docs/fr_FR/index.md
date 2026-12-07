@@ -6,7 +6,7 @@ Récupère le vent mesuré par une balise de l'un de ces deux réseaux :
 - le [réseau de balises de la FFVL](https://www.data.gouv.fr/datasets/reseau-de-balises-meteo-de-la-ffvl-federation-francaise-de-vol-libre)
   (Fédération Française de Vol Libre), plus de 600 balises sur ou près des sites de vol libre et de kite.
 
-Pas de widget dédié, pas de démon, pas de dépendance.
+Widget boussole intégré, pas de démon, pas de dépendance.
 
 ## Prérequis
 
@@ -91,6 +91,24 @@ qu'au premier relevé qui les contient, car toutes les balises ne les envoient p
 
 Dans les deux réseaux, la direction indique **d'où vient** le vent (0° = nord). Les dates sont converties
 dans le fuseau de Jeedom, et les mesures sont historisées à l'heure de la mesure, pas à l'heure de lecture.
+
+## Widget
+
+Le plugin a son propre widget, sur le dashboard comme sur la version mobile :
+
+- une **boussole** dont la flèche indique dans quel sens souffle le vent : un vent de nord (0°) donne une
+  flèche qui part du nord et pointe vers le sud ;
+- le **vent moyen** en gros, la direction en clair et en degrés (ex. `NNE 22°`), la **rafale** et le
+  **vent minimum** ;
+- pour les balises FFVL, la **température**, l'**humidité** et la **pression**, si la balise les mesure
+  et si la commande est visible ;
+- l'**état** de la balise (en ligne / hors ligne pour OpenWindMap, en service / en maintenance pour la
+  FFVL) et l'**heure de la mesure**. Celle-ci passe en orange, et la flèche s'estompe, quand la dernière
+  mesure date de plus de 30 minutes.
+
+Les valeurs se mettent à jour en direct, sans recharger la page. Pour revenir à l'affichage standard de
+Jeedom (une tuile par commande), décocher **Template de widget** dans la configuration avancée de
+l'équipement.
 
 ## Rafraîchissement
 
