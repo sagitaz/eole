@@ -74,7 +74,7 @@ $eqLogics = eqLogic::byType($plugin->getId());
 			<div role="tabpanel" class="tab-pane active" id="eqlogictab">
 				<form class="form-horizontal">
 					<fieldset>
-						<div class="col-lg-6">
+						<div class="col-lg-8">
 							<legend><i class="fas fa-wrench"></i> {{Paramètres généraux}}</legend>
 							<div class="form-group">
 								<label class="col-sm-4 control-label">{{Nom de l'équipement}}</label>
@@ -120,26 +120,81 @@ $eqLogics = eqLogic::byType($plugin->getId());
 
 							<legend><i class="fas fa-wind"></i> {{Balise}}</legend>
 							<div class="form-group">
+								<label class="col-sm-4 control-label">{{Réseau}}
+									<sup><i class="fas fa-question-circle tooltips" title="{{OpenWindMap : balises Windbird et Pioupiou. FFVL : réseau de balises de la Fédération Française de Vol Libre. La recherche ci-dessous remplit ce champ.}}"></i></sup>
+								</label>
+								<div class="col-sm-6">
+									<select class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="source">
+										<option value="openwindmap">OpenWindMap (Windbird, Pioupiou)</option>
+										<option value="ffvl">FFVL</option>
+									</select>
+								</div>
+							</div>
+							<div class="form-group">
 								<label class="col-sm-4 control-label">{{Numéro de la balise}}
-									<sup><i class="fas fa-question-circle tooltips" title="{{Numéro visible dans l'adresse de la balise sur openwindmap.org, par exemple 2057 pour openwindmap.org/windbird-2057. Une balise ne peut être utilisée que par un seul équipement.}}"></i></sup>
+									<sup><i class="fas fa-question-circle tooltips" title="{{OpenWindMap : numéro visible dans l'adresse de la balise, par exemple 2057 pour openwindmap.org/windbird-2057. FFVL : identifiant de la balise (idBalise). Une balise ne peut être utilisée que par un seul équipement.}}"></i></sup>
 								</label>
 								<div class="col-sm-6">
 									<input type="number" min="1" step="1" class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="station_id" placeholder="2057">
 								</div>
 							</div>
+
+							<!-- Recherche des balises proches : rien n'est enregistré, seul le numéro choisi l'est -->
+							<div class="form-group">
+								<label class="col-sm-4 control-label">{{Rechercher autour de}}
+									<sup><i class="fas fa-question-circle tooltips" title="{{Propose les 10 balises les plus proches, OpenWindMap et FFVL confondues, de la plus proche à la plus lointaine. La position de Jeedom se règle dans Réglages > Système > Configuration > Informations.}}"></i></sup>
+								</label>
+								<div class="col-sm-6">
+									<label class="radio-inline"><input type="radio" name="eole_searchFrom" value="jeedom" checked> {{Position de Jeedom}}</label>
+									<label class="radio-inline"><input type="radio" name="eole_searchFrom" value="manual"> {{Coordonnées manuelles}}</label>
+								</div>
+							</div>
+							<div class="form-group">
+								<label class="col-sm-4 control-label">{{Latitude, longitude}}</label>
+								<div class="col-sm-6">
+									<div class="input-group">
+										<input type="number" step="any" min="-90" max="90" class="form-control roundedLeft" id="eole_searchLatitude" placeholder="{{Latitude, ex. 42.97}}" disabled>
+										<span class="input-group-addon" style="width:0;padding:0;border:0;"></span>
+										<input type="number" step="any" min="-180" max="180" class="form-control" id="eole_searchLongitude" placeholder="{{Longitude, ex. 0.41}}" disabled>
+										<span class="input-group-btn">
+											<a class="btn btn-primary roundedRight" id="bt_eoleSearch"><i class="fas fa-search-location"></i> {{Rechercher}}</a>
+										</span>
+									</div>
+								</div>
+							</div>
+							<div class="form-group">
+								<div class="col-sm-offset-1 col-sm-10">
+									<div id="eole_searchMessage"></div>
+									<table class="table table-condensed table-bordered" id="table_eoleStations" style="display:none;">
+										<thead>
+											<tr>
+												<th>{{Balise}}</th>
+												<th>{{Réseau}}</th>
+												<th class="text-right">{{Distance}}</th>
+												<th>{{État}}</th>
+												<th>{{Dernière mesure}}</th>
+												<th></th>
+											</tr>
+										</thead>
+										<tbody></tbody>
+									</table>
+								</div>
+							</div>
 						</div>
 
-						<div class="col-lg-6">
+						<div class="col-lg-4">
 							<legend><i class="fas fa-info"></i> {{Informations}}</legend>
 							<div class="form-group">
 								<div class="col-sm-12">
 									<div class="alert alert-info">
-										{{Le plugin lit une nouvelle mesure dès qu'elle est publiée (toutes les 4 minutes environ), sans démon.}}
-										<br/>{{Vent moyen, minimum et rafale sont calculés par la balise sur les 4 minutes précédant la mesure. La direction indique d'où vient le vent (0° = nord).}}
+										{{Le plugin lit une nouvelle mesure dès qu'elle est publiée, sans démon : toutes les 4 minutes environ pour OpenWindMap, toutes les 5 minutes pour la FFVL.}}
+										<br/>{{La direction indique d'où vient le vent (0° = nord). Avec la FFVL, température, humidité, pression et tensions apparaissent si la balise les mesure.}}
 									</div>
 									<div class="alert alert-success">
 										Wind data (c) contributors of the OpenWindMap wind network
 										<a href="https://www.openwindmap.org" target="_blank" rel="noopener">https://www.openwindmap.org</a>
+										<br/>{{Données FFVL : Fédération Française de Vol Libre, Licence Ouverte 2.0}}
+										<a href="https://www.data.gouv.fr/datasets/reseau-de-balises-meteo-de-la-ffvl-federation-francaise-de-vol-libre" target="_blank" rel="noopener">data.gouv.fr</a>
 									</div>
 								</div>
 							</div>

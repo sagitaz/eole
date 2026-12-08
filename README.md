@@ -1,9 +1,10 @@
 # Eole — plugin Jeedom
 
-Vent mesuré par les balises du réseau coopératif [OpenWindMap](https://www.openwindmap.org)
-(Windbird, Pioupiou) : vent moyen, rafale, minimum, direction, état de la balise.
+Vent mesuré par les balises des réseaux [OpenWindMap](https://www.openwindmap.org) (Windbird, Pioupiou)
+et [FFVL](https://www.data.gouv.fr/datasets/reseau-de-balises-meteo-de-la-ffvl-federation-francaise-de-vol-libre) :
+vent moyen, rafale, minimum, direction, et selon la balise température, humidité, pression.
 Voir `docs/fr_FR/index.md`.
 
-À compléter avant publication : `plugin_info/eole_icon.png` (icône du plugin, 256×256).
 
 Wind data (c) contributors of the OpenWindMap wind network <https://www.openwindmap.org>.
+Données FFVL : Fédération Française de Vol Libre, Licence Ouverte 2.0.

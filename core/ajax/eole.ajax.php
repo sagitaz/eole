@@ -17,6 +17,7 @@
 
 try {
 	require_once __DIR__ . '/../../../../core/php/core.inc.php';
+	require_once __DIR__ . '/../class/eole.class.php';
 	include_file('core', 'authentification', 'php');
 
 	if (!isConnect('admin')) {
@@ -24,6 +25,14 @@ try {
 	}
 
 	ajax::init();
+
+	if (init('action') == 'getJeedomPosition') {
+		ajax::success(eole::getJeedomPosition());
+	}
+
+	if (init('action') == 'searchStations') {
+		ajax::success(eole::searchStations(init('latitude'), init('longitude')));
+	}
 
 	throw new Exception(__('Aucune méthode correspondante à', __FILE__) . ' : ' . init('action'));
 } catch (Exception $e) {
