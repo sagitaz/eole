@@ -1,5 +1,13 @@
 # Registro de cambios de Eole
 
+## 0.3.1 (beta)
+
+- Nuevo widget de brújula (panel de control y móvil): dirección, viento medio, ráfagas, mínimo, estado de la baliza
+y hora de la medición, además de la temperatura, la humedad y la presión en el caso de los balizas de la FFVL que miden estos parámetros.
+La visualización estándar sigue estando disponible («Plantilla de widget» en la configuración avanzada).
+- La humedad y la presión de la FFVL se muestran de forma predeterminada cuando aparecen.
+- Búsqueda de etiquetas: columna «Información» reducida, botones y etiquetas en una sola línea.
+
 ## 0.3.0 (beta)
 
 - Nueva red: balizas de la FFVL (archivos abiertos de data.gouv.fr, Licencia Abierta 2.0).
