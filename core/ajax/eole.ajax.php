@@ -34,6 +34,19 @@ try {
 		ajax::success(eole::searchStations(init('latitude'), init('longitude')));
 	}
 
+	if (init('action') == 'getHealth') {
+		ajax::success(eole::getHealth());
+	}
+
+	if (init('action') == 'refreshStation') {
+		$eqLogic = eqLogic::byId(init('id'));
+		if (!($eqLogic instanceof eole)) {
+			throw new Exception(__('Équipement introuvable', __FILE__) . ' : ' . init('id'));
+		}
+		$eqLogic->refreshFromHealth();
+		ajax::success();
+	}
+
 	throw new Exception(__('Aucune méthode correspondante à', __FILE__) . ' : ' . init('action'));
 } catch (Exception $e) {
 	ajax::error(displayException($e), $e->getCode());

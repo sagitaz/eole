@@ -22,6 +22,11 @@ $eqLogics = eqLogic::byType($plugin->getId());
 				<br>
 				<span>{{Configuration}}</span>
 			</div>
+			<div class="cursor logoSecondary" id="bt_eoleHealth">
+				<i class="fas fa-medkit"></i>
+				<br>
+				<span>{{Santé}}</span>
+			</div>
 		</div>
 		<legend><i class="fas fa-wind"></i> {{Mes balises}}</legend>
 		<?php

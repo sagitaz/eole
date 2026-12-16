@@ -1,5 +1,11 @@
 # Changelog Eole
 
+## 0.3.2 (beta)
+
+- Nouvelle page **Santé** : toutes les balises dans un tableau, avec leur état, l'âge de la dernière mesure,
+  le vent et la tension de la batterie. Les balises en problème sont en haut.
+- Logs debug OpenWindMap sur une seule ligne par relevé.
+
 ## 0.3.1 (beta)
 
 - Nouveau widget boussole (dashboard et mobile) : direction, vent moyen, rafale, minimum, état de la balise

@@ -110,6 +110,29 @@ Les valeurs se mettent à jour en direct, sans recharger la page. Pour revenir �
 Jeedom (une tuile par commande), décocher **Template de widget** dans la configuration avancée de
 l'équipement.
 
+## Page Santé
+
+Le bouton **Santé** de la page du plugin affiche toutes les balises dans un tableau, celles en problème en
+haut : réseau, numéro, état, âge de la dernière mesure, vent moyen, rafale, direction et, pour les balises
+FFVL qui la mesurent, tension de la batterie.
+
+| État | Signification |
+|---|---|
+| OK | La dernière mesure est récente |
+| En retard | Dernière mesure de plus de 15 minutes (OpenWindMap) ou 30 minutes (FFVL) |
+| Muette | Dernière mesure de plus d'une heure, aucune mesure reçue, ou balise déclarée hors ligne par OpenWindMap |
+| En maintenance | Maintenance signalée par la FFVL |
+| Non configurée | Aucun numéro de balise dans l'équipement |
+| Désactivée | Équipement désactivé dans Jeedom |
+
+Le seuil est plus large pour la FFVL, car ses relevés ont déjà 10 à 15 minutes quand ils sont publiés.
+
+- Si la dernière lecture a échoué, un triangle apparaît à côté de l'état : le survoler affiche l'erreur.
+- Un clic sur le nom ouvre l'équipement.
+- Le bouton en bout de ligne relit la balise, au plus une fois par minute pour OpenWindMap.
+
+Ouvrir la page n'appelle pas les API : elle affiche les dernières valeurs connues de Jeedom.
+
 ## Rafraîchissement
 
 - **OpenWindMap** : le cron du plugin tourne chaque minute mais n'appelle l'API que lorsqu'une nouvelle

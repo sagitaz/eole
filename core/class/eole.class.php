@@ -52,6 +52,14 @@ class eole extends eqLogic {
 	/** Nombre de balises proposées par la recherche. */
 	const SEARCH_LIMIT = 10;
 
+	/**
+	 * Âge de la mesure (en secondes) à partir duquel une balise est en retard, puis muette.
+	 * Le seuil FFVL est plus large : un relevé a déjà 10 à 15 minutes quand il est publié.
+	 */
+	const OWM_LATE_AFTER = 900;
+	const FFVL_LATE_AFTER = 1800;
+	const SILENT_AFTER = 3600;
+
 	/** Commandes visibles par défaut. */
 	const VISIBLE_COMMANDS = array('wind_speed_avg', 'wind_speed_max', 'wind_heading', 'state', 'temperature', 'hydrometrie', 'pression');
 
@@ -180,6 +188,9 @@ class eole extends eqLogic {
 			$releves = self::getFfvlReleves(true);
 		} catch (Exception $e) {
 			log::add(__CLASS__, 'warning', 'FFVL : ' . $e->getMessage());
+			foreach ($ffvlEqLogics as $eqLogic) {
+				$eqLogic->setLastError($e->getMessage());
+			}
 			return;
 		}
 		foreach ($ffvlEqLogics as $eqLogic) {
@@ -456,6 +467,21 @@ class eole extends eqLogic {
 		return array('stations' => $stations, 'warnings' => $warnings);
 	}
 
+	/*     * ***********************Santé*************************** */
+
+	/** État de toutes les balises pour la page santé, celles en problème d'abord. */
+	public static function getHealth() {
+		$health = array();
+		foreach (eqLogic::byType(__CLASS__) as $eqLogic) {
+			$health[] = $eqLogic->getStationHealth();
+		}
+		$priorities = array_flip(array('silent', 'late', 'unconfigured', 'maintenance', 'ok', 'disabled'));
+		usort($health, function ($a, $b) use ($priorities) {
+			return array($priorities[$a['status']], $a['name']) <=> array($priorities[$b['status']], $b['name']);
+		});
+		return $health;
+	}
+
 	/** Version lue dans plugin_info/info.json (clé pluginVersion). */
 	public static function getPluginVersion() {
 		$pluginVersion = '0.0.0';
@@ -601,10 +627,10 @@ class eole extends eqLogic {
 		if ($age < self::OWM_MEASUREMENT_INTERVAL) {
 			return false;
 		}
-		if ($age > 3600) {
+		if ($age > self::SILENT_AFTER) {
 			return $sinceLastPoll >= 900 - 5;
 		}
-		if ($age > 900) {
+		if ($age > self::OWM_LATE_AFTER) {
 			return $sinceLastPoll >= 300 - 5;
 		}
 		return true;
@@ -619,10 +645,86 @@ class eole extends eqLogic {
 		if ($stationId === '') {
 			throw new Exception(__('Aucune balise configurée', __FILE__));
 		}
-		if ($this->getSource() == self::SOURCE_FFVL) {
-			return $this->refreshFfvl($stationId, $_ffvlReleves);
+		try {
+			if ($this->getSource() == self::SOURCE_FFVL) {
+				$data = $this->refreshFfvl($stationId, $_ffvlReleves);
+			} else {
+				$data = $this->refreshOpenWindMap($stationId);
+			}
+		} catch (Exception $e) {
+			$this->setLastError($e->getMessage());
+			throw $e;
 		}
-		return $this->refreshOpenWindMap($stationId);
+		$this->setLastError('');
+		return $data;
+	}
+
+	/** Rafraîchissement demandé depuis la page santé, dans la limite d'appels fixée par OpenWindMap. */
+	public function refreshFromHealth() {
+		$sinceLastPoll = time() - intval($this->getCache('lastPoll', 0));
+		if ($this->getSource() == self::SOURCE_OPENWINDMAP && $sinceLastPoll < self::OWM_MIN_POLL_INTERVAL) {
+			throw new Exception(__('Balise déjà lue il y a moins d\'une minute, réessayez dans un instant', __FILE__));
+		}
+		$this->refreshData();
+	}
+
+	/** Garde l'erreur de la dernière lecture pour la page santé ; vide quand la lecture a réussi. */
+	public function setLastError($_message) {
+		if ($_message === '' && $this->getCache('lastError', '') === '') {
+			return;
+		}
+		$this->setCache('lastError', $_message === '' ? '' : date('d/m H:i') . ' : ' . $_message);
+	}
+
+	/** Ligne de la page santé : dernières valeurs connues, sans appel aux API. */
+	public function getStationHealth() {
+		$date = $this->getInfoValue('measurements_date');
+		$age = ($date !== null) ? max(0, time() - strtotime($date)) : null;
+		$values = array();
+		foreach (array('wind_speed_avg', 'wind_speed_max', 'wind_heading', 'u_bat') as $logicalId) {
+			$values[$logicalId] = $this->getInfoValue($logicalId);
+		}
+		return array(
+			'id' => $this->getId(),
+			'name' => $this->getHumanName(),
+			'display_name' => $this->getHumanName(true),
+			'link' => $this->getLinkToConfiguration(),
+			'source' => $this->getSource(),
+			'source_name' => self::sources()[$this->getSource()],
+			'station_id' => $this->getConfiguration('station_id'),
+			'status' => $this->getHealthStatus($age),
+			'age' => $age,
+			'measurements_date' => $date,
+			'last_error' => $this->getCache('lastError', ''),
+			'values' => $values,
+		);
+	}
+
+	/** $_age : âge de la dernière mesure en secondes, null si aucune mesure. */
+	private function getHealthStatus($_age) {
+		if ($this->getIsEnable() != 1) {
+			return 'disabled';
+		}
+		if ($this->getConfiguration('station_id') === '') {
+			return 'unconfigured';
+		}
+		$isFfvl = $this->getSource() == self::SOURCE_FFVL;
+		if ($isFfvl && $this->getInfoValue('en_maintenance') == 1) {
+			return 'maintenance';
+		}
+		$state = $isFfvl ? null : $this->getInfoValue('state');
+		$isOffline = $state !== null && $state == 0;
+		if ($isOffline || $_age === null || $_age > self::SILENT_AFTER) {
+			return 'silent';
+		}
+		return ($_age > ($isFfvl ? self::FFVL_LATE_AFTER : self::OWM_LATE_AFTER)) ? 'late' : 'ok';
+	}
+
+	/** Dernière valeur d'une commande info, ou null si elle n'existe pas ou n'a jamais été renseignée. */
+	private function getInfoValue($_logicalId) {
+		$cmd = $this->getCmd('info', $_logicalId);
+		$value = is_object($cmd) ? $cmd->execCmd() : null;
+		return ($value === '') ? null : $value;
 	}
 
 	private function refreshOpenWindMap($_stationId) {
