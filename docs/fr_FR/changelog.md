@@ -1,5 +1,11 @@
 # Changelog Eole
 
+## 0.4.1 (beta)
+
+- Critères : vent moyen maximum à 20 km/h et rafale maximum à 25 km/h par défaut, modifiables ou effaçables.
+  Les limites déjà renseignées sont conservées.
+- Panel : mention « direction non évaluée » sur les cartes des balises sans direction favorable choisie.
+
 ## 0.4.0 (beta)
 
 - Nouveau **panel** : une carte par balise (direction, vent moyen, rafale, tendance, courbe des 3 dernières

@@ -116,8 +116,12 @@ l'équipement.
 L'onglet **Critères** de l'équipement indique le vent qui vous convient pour cette balise :
 
 - les **directions favorables**, d'où doit venir le vent ;
-- le **vent moyen maximum** ;
-- la **rafale maximum**.
+- le **vent moyen maximum**, 20 km/h par défaut ;
+- la **rafale maximum**, 25 km/h par défaut.
+
+Les valeurs par défaut sont un point de départ prudent pour le parapente, à adapter à votre niveau, à votre
+pratique (le kite demande souvent plus de vent) et au site. Les directions dépendent
+de chaque site : tant qu'aucune n'est choisie, seule la force du vent est évaluée et le panel l'indique.
 
 Un critère laissé vide est ignoré. Le moins bon des critères donne la valeur de la commande **Conditions** :
 

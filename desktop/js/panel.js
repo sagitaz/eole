@@ -110,7 +110,12 @@
     }
     const texts = createElement('div', '', average)
     texts.append(createElement('div', '', '{{Rafale}} ' + eoleUtils.formatNumber(_station.values.wind_speed_max, 'km/h')))
-    texts.append(createElement('div', '', isNaN(heading) ? '-' : eoleUtils.formatHeading(heading)))
+    const headingText = createElement('div', '', isNaN(heading) ? '-' : eoleUtils.formatHeading(heading))
+    // Sans direction favorable choisie, une carte verte ne dit rien de l'orientation : il faut le signaler.
+    if (hasCriteria(_station.criteria) && _station.criteria.headings.length == 0) {
+      headingText.append(createElement('small', '', ' ({{direction non évaluée}})'))
+    }
+    texts.append(headingText)
     wind.append(texts)
 
     const footer = createElement('div', 'eole-card-footer', createElement('span', '', _station.source_name))

@@ -70,6 +70,9 @@ class eole extends eqLogic {
 	const CONDITIONS_UNKNOWN = 'inconnu';
 	/** Au-delà de cette part du maximum choisi, le vent est considéré proche de la limite. */
 	const NEAR_LIMIT_RATIO = 0.8;
+	/** Limites par défaut en km/h, proches de celles de la fédération américaine (USHPA) pour un parapentiste novice (P2). */
+	const DEFAULT_AVG_LIMIT = 20;
+	const DEFAULT_GUST_LIMIT = 25;
 
 	/** Écart de vent moyen (km/h) à partir duquel la tendance n'est plus stable. */
 	const TREND_THRESHOLD = 3;
@@ -589,7 +592,24 @@ class eole extends eqLogic {
 		throw new Exception(__('La duplication est désactivée : une balise ne peut avoir qu\'un seul équipement', __FILE__));
 	}
 
+	/**
+	 * Pose les limites de vent par défaut, une seule fois : un champ vidé ensuite par l'utilisateur reste vide.
+	 * Retourne true si la configuration a changé.
+	 */
+	public function initWindLimits() {
+		if ($this->getConfiguration('wind_limits_initialized') == 1) {
+			return false;
+		}
+		if ($this->getConfiguration('wind_avg_limit') === '' && $this->getConfiguration('wind_gust_limit') === '') {
+			$this->setConfiguration('wind_avg_limit', self::DEFAULT_AVG_LIMIT);
+			$this->setConfiguration('wind_gust_limit', self::DEFAULT_GUST_LIMIT);
+		}
+		$this->setConfiguration('wind_limits_initialized', 1);
+		return true;
+	}
+
 	public function preSave() {
+		$this->initWindLimits();
 		foreach (array('wind_avg_limit', 'wind_gust_limit') as $key) {
 			$limit = str_replace(',', '.', trim((string) $this->getConfiguration($key)));
 			$this->setConfiguration($key, (is_numeric($limit) && $limit > 0) ? floatval($limit) : '');
