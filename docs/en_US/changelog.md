@@ -1,5 +1,26 @@
 # Eole Change Log
 
+## 0.4.1 (beta)
+
+- Criteria: default maximum average wind speed of 20 km/h and maximum gust speed of 25 km/h; these values can be modified or cleared.
+Any limits that have already been entered are retained.
+- Panel: The notation “direction not evaluated” appears on the waypoint charts when no preferred direction has been selected.
+
+## 0.4.0 (beta)
+
+- New **panel**: one map per sensor (direction, average wind speed, gusts, trend, graph of the last 3
+hours), followed by details including wind history and a wind rose.
+- New **Criteria** tab in the equipment section: favorable directions, average wind speed, and maximum wind gust. They
+provide the card colors and the value of the new **Conditions** command, which can be used in scenarios.
+- Background: Jeedom's logging no longer calculates the average of the directions (350° and 10° used to equal 180°) and
+records the maximum gust and minimum wind speed for each hour. Data already archived is not corrected.
+
+## 0.3.2 (beta)
+
+- New **Health** page: all sensors listed in a table, along with their status and the time of the last reading,
+wind and battery voltage. The problematic beacons are at the top.
+- OpenWindMap debug logs, one line per reading.
+
 ## 0.3.1 (beta)
 
 - New compass widget (dashboard and mobile): direction, average wind speed, gusts, minimum wind speed, beacon status
