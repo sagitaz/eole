@@ -1,5 +1,13 @@
 # Eole Change Log
 
+## 0.3.1 (beta)
+
+- New compass widget (dashboard and mobile): direction, average wind speed, gusts, minimum wind speed, beacon status
+and time of measurement, plus temperature, humidity, and pressure for FFVL beacons that measure these parameters.
+The standard display remains available (“Widget Template” in the advanced settings).
+- FFVL humidity and pressure are displayed by default when they are available.
+- Tag search: collapsed "Information" column, buttons and labels on a single line.
+
 ## 0.3.0 (beta)
 
 - New network: FFVL waypoints (open files from data.gouv.fr, Open License 2.0).

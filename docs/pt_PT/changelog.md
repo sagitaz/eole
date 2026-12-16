@@ -1,5 +1,13 @@
 # Registo de alterações do Eole
 
+## 0.3.1 (beta)
+
+- Novo widget de bússola (painel de controlo e dispositivo móvel): direção, vento médio, rajada, valor mínimo, estado da baliza
+e hora da medição, além da temperatura, humidade e pressão, no caso das balizas da FFVL que as medem.
+A visualização padrão continua disponível («Modelo de widget» na configuração avançada).
+- A humidade e a pressão FFVL são exibidas por predefinição quando surgem.
+- Pesquisa de etiquetas: coluna «Informações» reduzida, botões e etiquetas numa única linha.
+
 ## 0.3.0 (beta)
 
 - Nova rede: balizas da FFVL (ficheiros abertos do data.gouv.fr, Licença Aberta 2.0).

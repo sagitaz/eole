@@ -1,5 +1,13 @@
 # Änderungsprotokoll Eole
 
+## 0.3.1 (Beta)
+
+- Neues Kompass-Widget (Dashboard und Mobilgeräte): Windrichtung, Durchschnittswindgeschwindigkeit, Windböen, Mindestwindgeschwindigkeit, Status der Funkbake
+sowie Messzeit, Temperatur, Luftfeuchtigkeit und Luftdruck für die FFVL-Sender, die diese Werte messen.
+Die Standardanzeige bleibt weiterhin verfügbar („Widget-Vorlage“ in den erweiterten Einstellungen).
+- Luftfeuchtigkeit und FFVL-Druck werden standardmäßig angezeigt, sobald sie vorliegen.
+- Suche nach Tags: reduzierte Informationsspalte, Schaltflächen und Beschriftungen in einer Zeile.
+
 ## 0.3.0 (Beta)
 
 - Neues Netzwerk: Wegmarken der FFVL (offene Dateien von data.gouv.fr, Open License 2.0).

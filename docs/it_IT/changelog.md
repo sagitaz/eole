@@ -1,5 +1,13 @@
 # Registro delle modifiche Eole
 
+## 0.3.1 (beta)
+
+- Nuovo widget bussola (dashboard e dispositivo mobile): direzione, vento medio, raffiche, valore minimo, stato del radiofaro
+e ora della misurazione, oltre a temperatura, umidità e pressione per i sensori FFVL che li rilevano.
+La visualizzazione standard rimane disponibile ("Modello widget" nelle impostazioni avanzate).
+- Umidità e pressione FFVL visibili per impostazione predefinita quando compaiono.
+- Ricerca dei tag: colonna "Informazioni" ridotta, pulsanti ed etichette su un'unica riga.
+
 ## 0.3.0 (beta)
 
 - Nuova rete: beacon della FFVL (file aperti su data.gouv.fr, Licenza Aperta 2.0).

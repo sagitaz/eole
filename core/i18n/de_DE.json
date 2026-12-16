@@ -49,12 +49,25 @@
         "est déjà utilisée par l\\'équipement": "wird bereits von der Anlage genutzt",
         "relevés": "Zählerstände"
     },
+    "plugins\/eole\/core\/template\/dashboard\/eole.html": {
+        "Rafraîchir": "Aktualisieren"
+    },
     "plugins\/eole\/core\/template\/eole.content.html": {
-        "N": "N",
+        "Date de la mesure": "Messdatum",
+        "Direction du vent": "Windrichtung",
         "E": "O",
-        "S": "S",
+        "En ligne": "Online",
+        "En maintenance": "In Wartung",
+        "En service": "In Betrieb",
+        "Hors ligne": "Offline",
+        "Min.": "Min.",
+        "N": "N",
+        "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO": "N,NNO,NO,ONO,O,OSO,SO,SSO,S,SSW,SW,WSW,W,WNW,NW,NNW",
         "O": "W",
-        "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO": "N,NNO,NO,ONO,O,OSO,SO,SSO,S,SSW,SW,WSW,W,WNW,NW,NNW"
+        "Rafale": "Rafale",
+        "S": "S",
+        "Vent minimum": "Mindestwindgeschwindigkeit",
+        "Vent moyen": "Mäßiger Wind"
     },
     "plugins\/eole\/desktop\/js\/eole.js": {
         "Afficher": "Anzeige",

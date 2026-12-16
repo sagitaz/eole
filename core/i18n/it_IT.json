@@ -49,6 +49,26 @@
         "est déjà utilisée par l\\'équipement": "è già utilizzata dall'apparecchiatura",
         "relevés": "letture"
     },
+    "plugins\/eole\/core\/template\/dashboard\/eole.html": {
+        "Rafraîchir": "Aggiorna"
+    },
+    "plugins\/eole\/core\/template\/eole.content.html": {
+        "Date de la mesure": "Data della misurazione",
+        "Direction du vent": "Direzione del vento",
+        "E": "E",
+        "En ligne": "Online",
+        "En maintenance": "In manutenzione",
+        "En service": "In funzione",
+        "Hors ligne": "Non in linea",
+        "Min.": "Min.",
+        "N": "N",
+        "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO": "N, NNE, NE, ENE, E, ESE, SE, SSE, S, SSO, SO, OSO, O, ONO, NO, NNO",
+        "O": "O",
+        "Rafale": "Rafale",
+        "S": "S",
+        "Vent minimum": "Vento minimo",
+        "Vent moyen": "Vento moderato"
+    },
     "plugins\/eole\/desktop\/js\/eole.js": {
         "Afficher": "Mostra",
         "Aucune balise trouvée": "Nessun tag trovato",

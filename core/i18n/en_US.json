@@ -49,12 +49,25 @@
         "est déjà utilisée par l\\'équipement": "is already used by the equipment",
         "relevés": "readings"
     },
+    "plugins\/eole\/core\/template\/dashboard\/eole.html": {
+        "Rafraîchir": "Refresh"
+    },
     "plugins\/eole\/core\/template\/eole.content.html": {
-        "N": "N",
+        "Date de la mesure": "Date of measurement",
+        "Direction du vent": "Wind direction",
         "E": "E",
-        "S": "S",
+        "En ligne": "Online",
+        "En maintenance": "Under maintenance",
+        "En service": "In service",
+        "Hors ligne": "Offline",
+        "Min.": "Min.",
+        "N": "N",
+        "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO": "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSW,SW,WSW,W,WNW,NW,NNW",
         "O": "W",
-        "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO": "N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSW,SW,WSW,W,WNW,NW,NNW"
+        "Rafale": "Rafale",
+        "S": "S",
+        "Vent minimum": "Minimum wind speed",
+        "Vent moyen": "Moderate wind"
     },
     "plugins\/eole\/desktop\/js\/eole.js": {
         "Afficher": "Show",

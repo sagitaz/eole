@@ -6,7 +6,7 @@ Recupera os dados relativos à velocidade do vento medidos por uma baliza de uma
 - a [rede de balizas da FFVL](https://www.data.gouv.fr/datasets/reseau-de-balises-meteo-de-la-ffvl-federation-francaise-de-vol-libre)
 (Federação Francesa de Voo Livre), mais de 600 balizas nos locais de voo livre e de kitesurf ou nas suas proximidades.
 
-Sem widgets específicos, sem serviços em segundo plano, sem dependências.
+Widget de bússola integrado, sem demónios, sem dependências.
 
 ## Requisitos prévios
 
@@ -91,6 +91,24 @@ OpenWindMap.
 
 Em ambas as redes, a indicação mostra **de onde vem** o vento (0° = norte). As datas são convertidas
 no fuso horário do Jeedom, e os valores são registados à hora da medição, e não à hora da leitura.
+
+## Widget
+
+O plugin tem o seu próprio widget, tanto no painel de controlo como na versão móvel:
+
+- uma **bússola** cuja seta indica a direção do vento: um vento de norte (0°) indica uma
+seta que parte do norte e aponta para o sul;
+- o **vento médio**, em termos gerais, a direção indicada claramente e em graus (por exemplo, `NNE 22°`), a **rajada** e o
+**vento mínimo**;
+- para os localizadores FFVL, a **temperatura**, a **humidade** e a **pressão**, caso o localizador as meça
+e se o comando estiver visível;
+- o **estado** do baliza (online/offline para o OpenWindMap, em funcionamento/em manutenção para o
+FFVL) e a **hora da medição**. Esta fica a laranja e a seta esbate-se quando a última
+A medição já dura há mais de 30 minutos.
+
+Os valores são atualizados em tempo real, sem necessidade de recarregar a página. Para voltar à visualização padrão de
+Jeedom (um mosaico por comando), desmarcar **Modelo de widget** na configuração avançada de
+o equipamento.
 
 ## Atualização
 

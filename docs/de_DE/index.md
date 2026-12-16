@@ -6,7 +6,7 @@ Ruft die von einer Messstation eines der beiden folgenden Netzwerke gemessenen W
 - das [Beacon-Netzwerk der FFVL](https://www.data.gouv.fr/datasets/reseau-de-balises-meteo-de-la-ffvl-federation-francaise-de-vol-libre)
 (Französischer Verband für Freiflug), mehr als 600 Sender an oder in der Nähe von Freiflug- und Kite-Standorten.
 
-Kein spezielles Widget, kein Daemon, keine Abhängigkeiten.
+Integriertes Kompass-Widget, keine Daemons, keine Abhängigkeiten.
 
 ## Voraussetzungen
 
@@ -91,6 +91,24 @@ OpenWindMap.
 
 In beiden Netzwerken gibt die Richtung an, **woher** der Wind kommt (0° = Norden). Die Daten werden umgerechnet
 in der Jeedom-Zeitzone, und die Messwerte werden zum Zeitpunkt der Messung protokolliert, nicht zum Zeitpunkt des Abrufs.
+
+## Widget
+
+Das Plugin verfügt über ein eigenes Widget, sowohl im Dashboard als auch in der mobilen Version:
+
+- ein **Kompass**, dessen Pfeil anzeigt, aus welcher Richtung der Wind weht: Ein Nordwind (0°) ergibt einen
+Pfeil, der vom Norden ausgeht und nach Süden zeigt;
+- die **durchschnittliche Windgeschwindigkeit** in Grobangaben, die Windrichtung in Klartext und in Grad (z. B. `NNE 22°`), die **Windböen** und die
+**Mindestwindstärke**;
+- für FFVL-Sender: **Temperatur**, **Luftfeuchtigkeit** und **Luftdruck**, sofern der Sender diese Werte misst
+und wenn der Befehl sichtbar ist;
+- der **Status** des Senders (online/offline bei OpenWindMap, in Betrieb/in Wartung bei der
+FFVL) und die **Messzeit**. Diese wird orange angezeigt, und der Pfeil wird ausgeblendet, wenn die letzte
+Die Messung dauert mehr als 30 Minuten.
+
+Die Werte werden in Echtzeit aktualisiert, ohne dass die Seite neu geladen wird. Um zur Standardansicht von
+Jeedom (eine Kachel pro Befehl): Deaktivieren Sie **Widget-Vorlage** in den erweiterten Einstellungen von
+die Ausrüstung.
 
 ## Aktualisierung
 
