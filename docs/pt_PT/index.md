@@ -44,6 +44,7 @@ tratam-nas da mesma forma.
 | Velocidade mínima do vento | `wind_speed_min` | `measurements.wind_speed_min` | `vitesseVentMin` | numérico, histórico | km/h |
 | Direção do vento | `wind_heading` | `measurements.wind_heading` | `directVentMoy` | numérico, histórico, `WIND_DIRECTION` | ° |
 | Data da medição | `measurements_date` | `measurements.date` | `date` | texto | |
+| Condições | `condições` | calculada | calculada | texto: `favorável`, `limite`, `desfavorável` ou `desconhecido` | |
 | Nome da etiqueta | `name` | `meta.name` | `nome` | texto | |
 | Latitude / Longitude | `latitude` / `longitude` | `location.latitude` / `.longitude` | `latitude` / `longitude` | numérico | ° |
 | JSON | `json` | resposta bruta da API | registo bruto da baliza | texto | |
@@ -109,6 +110,68 @@ A medição já dura há mais de 30 minutos.
 Os valores são atualizados em tempo real, sem necessidade de recarregar a página. Para voltar à visualização padrão de
 Jeedom (um mosaico por comando), desmarcar **Modelo de widget** na configuração avançada de
 o equipamento.
+
+## Critérios de ventilação
+
+O separador **Critérios** do equipamento indica o vento adequado para este balizador:
+
+- as **direções favoráveis**, de onde deve vir o vento;
+- o **velocidade média máxima do vento**, 20 km/h por predefinição;
+- a **rajada máxima**, 25 km/h por predefinição.
+
+Os valores predefinidos constituem um ponto de partida prudente para o parapente, a adaptar ao seu nível e às suas
+prática (o kitesurf requer frequentemente mais vento) e do local. As direções dependem
+de cada local: enquanto nenhuma for selecionada, apenas a intensidade do vento é avaliada e o painel indica-a.
+
+Um critério deixado em branco é ignorado. O critério com pior classificação determina o valor do comando **Condições**:
+
+| Valor | Cor | Significado |
+|---|---|---|
+| `favorável` | verde | Todos os critérios são cumpridos |
+| `limite` | laranja | Direção num setor vizinho, ou vento a mais de 80 % do valor máximo |
+| `desfavorável` | vermelho | Pelo menos um critério não foi cumprido |
+| `desconhecido` | cinzento | Sem critérios ou medição demasiado antiga (ver a página Saúde) |
+
+Estes valores nunca são traduzidos: um cenário pode, por exemplo, ser acionado quando o comando passa para
+`favorável`. Trata-se de uma ajuda à leitura, que não substitui o seu julgamento no local.
+
+## Painel
+
+O painel mostra a velocidade do vento de todas as balizas ativas. Abre-se através do botão **Painel** na página do
+plugin. Para o adicionar ao menu Início, marque a opção de exibição do painel do ambiente de trabalho nas definições do
+plug-in. Está acessível a todos os utilizadores, de acordo com os seus direitos em cada equipamento.
+
+- **Um mapa por baliza**: direção, vento médio, rajadas, curva das últimas 3 horas e cor consoante
+os critérios. A tendência compara os últimos 30 minutos com a hora anterior; mantém-se estável abaixo
+com uma diferença de 3 km/h.
+- **Detalhes**: ao clicar num mapa, para 3 h, 12 h, 24 h ou 7 dias: vento médio, intervalo entre o mínimo e
+rajada, direção e rosa dos ventos (em verde, as direções favoráveis).
+
+O painel utiliza o histórico do Jeedom: os comandos relativos ao vento devem continuar a ser registados. Para além de
+Durante algumas horas, o Jeedom guarda apenas um valor por hora para as velocidades.
+
+## Página de Saúde
+
+O botão **Saúde** na página do plugin apresenta todas as etiquetas numa tabela, com as que apresentam problemas em
+parte superior: rede, número, estado, data da última medição, velocidade média do vento, rajada, direção e, no caso das balizas
+FFVL que a medem, tensão da bateria.
+
+| Estado | Significado |
+|---|---|
+| OK | A última medição é recente |
+| Atrasado | Última medição com mais de 15 minutos (OpenWindMap) ou 30 minutos (FFVL) |
+| Silenciosa | Última medição há mais de uma hora, nenhuma medição recebida ou baliza declarada como offline pelo OpenWindMap |
+| Em manutenção | Manutenção comunicada pela FFVL |
+| Não configurada | Não há nenhum número de etiqueta no equipamento |
+| Desativada | Equipamento desativado no Jeedom |
+
+O intervalo é maior para a FFVL, uma vez que os seus registos já têm 10 a 15 minutos quando são publicados.
+
+- Se a última leitura falhar, aparece um triângulo ao lado do estado: ao passar o cursor por cima, é apresentado o erro.
+- Ao clicar no nome, o equipamento é aberto.
+- O botão no final da linha reenvia a etiqueta, no máximo uma vez por minuto no OpenWindMap.
+
+Ao abrir a página, não são chamadas as APIs: são apresentados os últimos valores conhecidos do Jeedom.
 
 ## Atualização
 
