@@ -20,11 +20,28 @@ try {
 	require_once __DIR__ . '/../class/eole.class.php';
 	include_file('core', 'authentification', 'php');
 
-	if (!isConnect('admin')) {
+	if (!isConnect()) {
 		throw new Exception(__('401 - Accès non autorisé', __FILE__));
 	}
 
 	ajax::init();
+
+	// Le panel est ouvert à tous les utilisateurs, selon leurs droits sur chaque équipement.
+	if (init('action') == 'getPanel') {
+		ajax::success(eole::getPanel());
+	}
+
+	if (init('action') == 'getPanelHistory') {
+		$eqLogic = eqLogic::byId(init('id'));
+		if (!($eqLogic instanceof eole) || !$eqLogic->hasRight('r')) {
+			throw new Exception(__('Équipement introuvable', __FILE__) . ' : ' . init('id'));
+		}
+		ajax::success($eqLogic->getPanelHistory(init('hours')));
+	}
+
+	if (!isConnect('admin')) {
+		throw new Exception(__('401 - Accès non autorisé', __FILE__));
+	}
 
 	if (init('action') == 'getJeedomPosition') {
 		ajax::success(eole::getJeedomPosition());

@@ -44,6 +44,7 @@ les traitent de la même façon.
 | Vent minimum | `wind_speed_min` | `measurements.wind_speed_min` | `vitesseVentMin` | numérique, historisé | km/h |
 | Direction du vent | `wind_heading` | `measurements.wind_heading` | `directVentMoy` | numérique, historisé, `WIND_DIRECTION` | ° |
 | Date de la mesure | `measurements_date` | `measurements.date` | `date` | texte | |
+| Conditions | `conditions` | calculée | calculée | texte : `favorable`, `limite`, `defavorable` ou `inconnu` | |
 | Nom de la balise | `name` | `meta.name` | `nom` | texte | |
 | Latitude / Longitude | `latitude` / `longitude` | `location.latitude` / `.longitude` | `latitude` / `longitude` | numérique | ° |
 | JSON | `json` | réponse brute de l'API | relevé brut de la balise | texte | |
@@ -109,6 +110,41 @@ Le plugin a son propre widget, sur le dashboard comme sur la version mobile :
 Les valeurs se mettent à jour en direct, sans recharger la page. Pour revenir à l'affichage standard de
 Jeedom (une tuile par commande), décocher **Template de widget** dans la configuration avancée de
 l'équipement.
+
+## Critères de vent
+
+L'onglet **Critères** de l'équipement indique le vent qui vous convient pour cette balise :
+
+- les **directions favorables**, d'où doit venir le vent ;
+- le **vent moyen maximum** ;
+- la **rafale maximum**.
+
+Un critère laissé vide est ignoré. Le moins bon des critères donne la valeur de la commande **Conditions** :
+
+| Valeur | Couleur | Signification |
+|---|---|---|
+| `favorable` | vert | Tous les critères sont respectés |
+| `limite` | orange | Direction dans un secteur voisin, ou vent à plus de 80 % d'un maximum |
+| `defavorable` | rouge | Au moins un critère n'est pas respecté |
+| `inconnu` | gris | Aucun critère, ou mesure trop ancienne (voir la page Santé) |
+
+Ces valeurs ne sont jamais traduites : un scénario peut par exemple se déclencher quand la commande passe à
+`favorable`. C'est une aide à la lecture, qui ne remplace pas votre jugement sur place.
+
+## Panel
+
+Le panel montre le vent de toutes les balises actives. Il s'ouvre avec le bouton **Panel** de la page du
+plugin. Pour l'ajouter au menu Accueil, cocher l'affichage du panneau desktop dans la configuration du
+plugin. Il est accessible à tous les utilisateurs, selon leurs droits sur chaque équipement.
+
+- **Une carte par balise** : direction, vent moyen, rafale, courbe des 3 dernières heures et couleur selon
+  les critères. La tendance compare les 30 dernières minutes à l'heure précédente ; elle est stable en dessous
+  de 3 km/h d'écart.
+- **Le détail**, en cliquant sur une carte, sur 3 h, 12 h, 24 h ou 7 jours : vent moyen, plage entre minimum et
+  rafale, direction, et rose des vents (en vert, les directions favorables).
+
+Le panel utilise l'historique de Jeedom : les commandes de vent doivent rester historisées. Au-delà de
+quelques heures, Jeedom ne garde qu'une valeur par heure pour les vitesses.
 
 ## Page Santé
 

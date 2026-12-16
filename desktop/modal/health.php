@@ -48,7 +48,9 @@ if (!isConnect('admin')) {
 	#div_eoleHealth .eole-health-summary .label { margin-left: 5px; }
 	#div_eoleHealth td { vertical-align: middle; white-space: nowrap; }
 	#div_eoleHealth .eole-health-old { opacity: 0.45; }
-	#div_eoleHealth .eole-health-arrow { display: inline-block; margin-right: 5px; }
 </style>
 
-<?php include_file('desktop', 'health', 'js', 'eole'); ?>
+<?php
+include_file('desktop', 'common', 'js', 'eole');
+include_file('desktop', 'health', 'js', 'eole');
+?>

@@ -27,6 +27,11 @@ $eqLogics = eqLogic::byType($plugin->getId());
 				<br>
 				<span>{{Santé}}</span>
 			</div>
+			<div class="cursor logoSecondary" id="bt_eolePanel">
+				<i class="fas fa-compass"></i>
+				<br>
+				<span>{{Panel}}</span>
+			</div>
 		</div>
 		<legend><i class="fas fa-wind"></i> {{Mes balises}}</legend>
 		<?php
@@ -72,6 +77,7 @@ $eqLogics = eqLogic::byType($plugin->getId());
 		<ul class="nav nav-tabs" role="tablist">
 			<li role="presentation"><a href="#" class="eqLogicAction" aria-controls="home" role="tab" data-toggle="tab" data-action="returnToThumbnailDisplay"><i class="fas fa-arrow-circle-left"></i></a></li>
 			<li role="presentation" class="active"><a href="#eqlogictab" aria-controls="home" role="tab" data-toggle="tab"><i class="fas fa-tachometer-alt"></i> {{Équipement}}</a></li>
+			<li role="presentation"><a href="#criteriatab" aria-controls="home" role="tab" data-toggle="tab"><i class="fas fa-sliders-h"></i> {{Critères}}</a></li>
 			<li role="presentation"><a href="#commandtab" aria-controls="home" role="tab" data-toggle="tab"><i class="fas fa-list"></i> {{Commandes}}</a></li>
 		</ul>
 		<div class="tab-content">
@@ -201,6 +207,53 @@ $eqLogics = eqLogic::byType($plugin->getId());
 										<br/>{{Données FFVL : Fédération Française de Vol Libre, Licence Ouverte 2.0}}
 										<a href="https://www.data.gouv.fr/datasets/reseau-de-balises-meteo-de-la-ffvl-federation-francaise-de-vol-libre" target="_blank" rel="noopener">data.gouv.fr</a>
 									</div>
+								</div>
+							</div>
+						</div>
+					</fieldset>
+				</form>
+			</div>
+
+			<!-- Onglet des critères de vent, utilisés par le panel et la commande Conditions -->
+			<div role="tabpanel" class="tab-pane" id="criteriatab">
+				<br>
+				<form class="form-horizontal">
+					<fieldset>
+						<div class="alert alert-info">
+							{{Ces critères donnent la couleur de la balise dans le panel et la valeur de la commande Conditions : favorable, limite, defavorable ou inconnu. Un critère laissé vide est ignoré.}}
+							<br/>{{C'est une aide à la lecture : elle ne remplace pas votre jugement sur place.}}
+						</div>
+						<div class="form-group">
+							<label class="col-sm-3 control-label">{{Directions favorables}}
+								<sup><i class="fas fa-question-circle tooltips" title="{{D'où doit venir le vent. Un vent venant d'un secteur voisin est signalé comme limite.}}"></i></sup>
+							</label>
+							<div class="col-sm-7" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));">
+								<?php
+								foreach (array_combine(eole::HEADINGS, eole::headingLabels()) as $heading => $label) {
+									echo '<label class="checkbox-inline" style="margin-left:0;"><input type="checkbox" class="eqLogicAttr" data-l1key="configuration" data-l2key="favorable_headings" data-l3key="' . $heading . '">' . $label . '</label>';
+								}
+								?>
+							</div>
+						</div>
+						<div class="form-group">
+							<label class="col-sm-3 control-label">{{Vent moyen maximum}}
+								<sup><i class="fas fa-question-circle tooltips" title="{{Signalé comme limite à partir de 80 % de cette valeur.}}"></i></sup>
+							</label>
+							<div class="col-sm-3">
+								<div class="input-group">
+									<input type="number" min="0" step="any" class="eqLogicAttr form-control roundedLeft" data-l1key="configuration" data-l2key="wind_avg_limit">
+									<span class="input-group-addon roundedRight">km/h</span>
+								</div>
+							</div>
+						</div>
+						<div class="form-group">
+							<label class="col-sm-3 control-label">{{Rafale maximum}}
+								<sup><i class="fas fa-question-circle tooltips" title="{{Signalée comme limite à partir de 80 % de cette valeur.}}"></i></sup>
+							</label>
+							<div class="col-sm-3">
+								<div class="input-group">
+									<input type="number" min="0" step="any" class="eqLogicAttr form-control roundedLeft" data-l1key="configuration" data-l2key="wind_gust_limit">
+									<span class="input-group-addon roundedRight">km/h</span>
 								</div>
 							</div>
 						</div>

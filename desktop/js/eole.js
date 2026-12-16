@@ -236,6 +236,10 @@ document.getElementById('bt_eoleHealth')?.addEventListener('click', function() {
   })
 })
 
+document.getElementById('bt_eolePanel')?.addEventListener('click', function() {
+  jeedomUtils.loadPage('index.php?v=d&m=eole&p=panel')
+})
+
 /* Appelé par le core à l'affichage d'un équipement */
 function printEqLogic(_eqLogic) {
   eoleSearch.reset()
