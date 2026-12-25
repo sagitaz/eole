@@ -225,7 +225,7 @@
     if (_criteria.gust_limit !== null) limits.push(limitLine(_criteria.gust_limit, '{{Rafale maximum}}', gustColor))
 
     windChart?.destroy()
-    windChart = Highcharts.chart(container.querySelector('.eole-chart-wind'), Object.assign(baseOptions({ zoomType: 'x' }), {
+    windChart = Highcharts.chart(container.querySelector('.eole-chart-wind'), Object.assign(baseOptions({ zooming: { type: 'x' } }), {
       legend: { itemStyle: { color: textColor } },
       xAxis: { type: 'datetime', lineColor: gridColor, tickColor: gridColor, labels: { style: { color: textColor } } },
       yAxis: [
@@ -263,6 +263,8 @@
           color: textColor,
           vectorLength: 18,
           enableMouseTracking: false,
+          // Les flèches restent visibles quand la souris survole les courbes.
+          states: { inactive: { enabled: false } },
           showInLegend: false
         }
       ]
