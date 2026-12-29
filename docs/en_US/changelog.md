@@ -5,6 +5,7 @@
 - Criteria: default maximum average wind speed of 20 km/h and maximum gust speed of 25 km/h; these values can be modified or cleared.
 Any limits that have already been entered are retained.
 - Panel: The notation “direction not evaluated” appears on the waypoint charts when no preferred direction has been selected.
+- Jeedom 4.6 or later
 
 ## 0.4.0 (beta)
 

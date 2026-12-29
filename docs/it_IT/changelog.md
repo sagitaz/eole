@@ -5,6 +5,7 @@
 - Criteri: velocità media del vento massima di 20 km/h e raffiche massime di 25 km/h per impostazione predefinita, modificabili o cancellabili.
 I limiti già inseriti vengono mantenuti.
 - Pannello: indicazione «direzione non valutata» sulle schede dei waypoint senza una direzione preferita selezionata.
+- Jeedom 4.6 o versione successiva
 
 ## 0.4.0 (beta)
 

@@ -5,6 +5,7 @@
 - Criterios: velocidad media máxima del viento de 20 km/h y ráfagas máximas de 25 km/h por defecto, modificables o eliminables.
 Se conservan los límites ya introducidos.
 - Panel: indicación «dirección no evaluada» en las tarjetas de balizas sin una dirección favorable seleccionada.
+- Jeedom 4.6 como mínimo
 
 ## 0.4.0 (beta)
 
