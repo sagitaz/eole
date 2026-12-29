@@ -52,6 +52,33 @@ class eole extends eqLogic {
 	/** Nombre de balises proposées par la recherche. */
 	const SEARCH_LIMIT = 10;
 
+	/**
+	 * Âge de la mesure (en secondes) à partir duquel une balise est en retard, puis muette.
+	 * Le seuil FFVL est plus large : un relevé a déjà 10 à 15 minutes quand il est publié.
+	 */
+	const OWM_LATE_AFTER = 900;
+	const FFVL_LATE_AFTER = 1800;
+	const SILENT_AFTER = 3600;
+
+	/** Secteurs de 22,5° à partir du nord, clés des directions favorables dans la configuration. */
+	const HEADINGS = array('N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO');
+
+	/** Valeurs de la commande « Conditions », jamais traduites pour rester utilisables en scénario. */
+	const CONDITIONS_GOOD = 'favorable';
+	const CONDITIONS_LIMIT = 'limite';
+	const CONDITIONS_BAD = 'defavorable';
+	const CONDITIONS_UNKNOWN = 'inconnu';
+	/** Au-delà de cette part du maximum choisi, le vent est considéré proche de la limite. */
+	const NEAR_LIMIT_RATIO = 0.8;
+	/** Limites par défaut en km/h, proches de celles de la fédération américaine (USHPA) pour un parapentiste novice (P2). */
+	const DEFAULT_AVG_LIMIT = 20;
+	const DEFAULT_GUST_LIMIT = 25;
+
+	/** Écart de vent moyen (km/h) à partir duquel la tendance n'est plus stable. */
+	const TREND_THRESHOLD = 3;
+	const SPARKLINE_HOURS = 3;
+	const PANEL_MAX_HOURS = 168;
+
 	/** Commandes visibles par défaut. */
 	const VISIBLE_COMMANDS = array('wind_speed_avg', 'wind_speed_max', 'wind_heading', 'state', 'temperature', 'hydrometrie', 'pression');
 
@@ -74,15 +101,24 @@ class eole extends eqLogic {
 	/**
 	 * Commandes de vent communes aux deux sources : même logicalId quelle que soit la balise,
 	 * pour que scénarios, widgets et applications les traitent de la même façon.
+	 * 'historizeMode' : l'archivage de Jeedom fait une moyenne horaire par défaut, fausse pour une direction
+	 * (350° et 10° donneraient 180°) et qui écrase les rafales.
+	 * 'computed' : valeur calculée par le plugin, absente des réponses des réseaux.
 	 */
 	public static function windCommands() {
 		return array(
 			'wind_speed_avg' => array('name' => __('Vent moyen', __FILE__), 'subType' => 'numeric', 'unit' => 'km/h', 'historized' => 1, 'generic_type' => 'WIND_SPEED', 'minValue' => 0, 'maxValue' => 200),
-			'wind_speed_max' => array('name' => __('Rafale', __FILE__), 'subType' => 'numeric', 'unit' => 'km/h', 'historized' => 1, 'minValue' => 0, 'maxValue' => 200),
-			'wind_speed_min' => array('name' => __('Vent minimum', __FILE__), 'subType' => 'numeric', 'unit' => 'km/h', 'historized' => 1, 'minValue' => 0, 'maxValue' => 200),
-			'wind_heading' => array('name' => __('Direction du vent', __FILE__), 'subType' => 'numeric', 'unit' => '°', 'historized' => 1, 'generic_type' => 'WIND_DIRECTION', 'minValue' => 0, 'maxValue' => 360),
+			'wind_speed_max' => array('name' => __('Rafale', __FILE__), 'subType' => 'numeric', 'unit' => 'km/h', 'historized' => 1, 'historizeMode' => 'max', 'minValue' => 0, 'maxValue' => 200),
+			'wind_speed_min' => array('name' => __('Vent minimum', __FILE__), 'subType' => 'numeric', 'unit' => 'km/h', 'historized' => 1, 'historizeMode' => 'min', 'minValue' => 0, 'maxValue' => 200),
+			'wind_heading' => array('name' => __('Direction du vent', __FILE__), 'subType' => 'numeric', 'unit' => '°', 'historized' => 1, 'historizeMode' => 'none', 'generic_type' => 'WIND_DIRECTION', 'minValue' => 0, 'maxValue' => 360),
 			'measurements_date' => array('name' => __('Date de la mesure', __FILE__), 'subType' => 'string', 'isDate' => true),
+			'conditions' => array('name' => __('Conditions', __FILE__), 'subType' => 'string', 'computed' => true),
 		);
+	}
+
+	/** Noms traduits des secteurs, dans l'ordre de HEADINGS. */
+	public static function headingLabels() {
+		return array_map('trim', explode(',', __('N,NNE,NE,ENE,E,ESE,SE,SSE,S,SSO,SO,OSO,O,ONO,NO,NNO', __FILE__)));
 	}
 
 	/**
@@ -103,7 +139,7 @@ class eole extends eqLogic {
 				$wind[$logicalId]['date'] = true;
 			}
 			return array_merge($wind, array(
-				'directVentInst' => array('name' => __('Direction instantanée', __FILE__), 'subType' => 'numeric', 'unit' => '°', 'historized' => 1, 'path' => array('releve', 'directVentInst'), 'date' => true, 'optional' => true, 'minValue' => 0, 'maxValue' => 360),
+				'directVentInst' => array('name' => __('Direction instantanée', __FILE__), 'subType' => 'numeric', 'unit' => '°', 'historized' => 1, 'historizeMode' => 'none', 'path' => array('releve', 'directVentInst'), 'date' => true, 'optional' => true, 'minValue' => 0, 'maxValue' => 360),
 				'temperature' => array('name' => __('Température', __FILE__), 'subType' => 'numeric', 'unit' => '°C', 'historized' => 1, 'generic_type' => 'TEMPERATURE', 'path' => array('releve', 'temperature'), 'date' => true, 'optional' => true),
 				'hydrometrie' => array('name' => __('Humidité', __FILE__), 'subType' => 'numeric', 'unit' => '%', 'historized' => 1, 'generic_type' => 'HUMIDITY', 'path' => array('releve', 'hydrometrie'), 'date' => true, 'optional' => true, 'minValue' => 0, 'maxValue' => 100),
 				'pression' => array('name' => __('Pression', __FILE__), 'subType' => 'numeric', 'unit' => 'hPa', 'historized' => 1, 'generic_type' => 'PRESSURE', 'path' => array('releve', 'pression'), 'date' => true, 'optional' => true),
@@ -146,12 +182,20 @@ class eole extends eqLogic {
 
 	/*     * ***********************Cron*************************** */
 
+	/** Les conditions sont revues chaque minute : sans nouvelle mesure, elles doivent repasser à « inconnu ». */
+	public static function cron() {
+		self::pollStations();
+		foreach (eqLogic::byType(__CLASS__, true) as $eqLogic) {
+			$eqLogic->updateConditions();
+		}
+	}
+
 	/**
 	 * Chaque minute :
 	 * - OpenWindMap : un appel par balise seulement quand une nouvelle mesure est attendue ;
 	 * - FFVL : un seul téléchargement de releves.json toutes les 5 minutes pour toutes les balises.
 	 */
-	public static function cron() {
+	private static function pollStations() {
 		$ffvlEqLogics = array();
 		foreach (eqLogic::byType(__CLASS__, true) as $eqLogic) {
 			if ($eqLogic->getSource() == self::SOURCE_FFVL) {
@@ -180,6 +224,9 @@ class eole extends eqLogic {
 			$releves = self::getFfvlReleves(true);
 		} catch (Exception $e) {
 			log::add(__CLASS__, 'warning', 'FFVL : ' . $e->getMessage());
+			foreach ($ffvlEqLogics as $eqLogic) {
+				$eqLogic->setLastError($e->getMessage());
+			}
 			return;
 		}
 		foreach ($ffvlEqLogics as $eqLogic) {
@@ -456,6 +503,70 @@ class eole extends eqLogic {
 		return array('stations' => $stations, 'warnings' => $warnings);
 	}
 
+	/*     * ***********************Santé*************************** */
+
+	/** État de toutes les balises pour la page santé, celles en problème d'abord. */
+	public static function getHealth() {
+		$health = array();
+		foreach (eqLogic::byType(__CLASS__) as $eqLogic) {
+			$health[] = $eqLogic->getStationHealth();
+		}
+		$priorities = array_flip(array('silent', 'late', 'unconfigured', 'maintenance', 'ok', 'disabled'));
+		usort($health, function ($a, $b) use ($priorities) {
+			return array($priorities[$a['status']], $a['name']) <=> array($priorities[$b['status']], $b['name']);
+		});
+		return $health;
+	}
+
+	/*     * ***********************Panel*************************** */
+
+	/** Balises actives que l'utilisateur a le droit de voir, pour les cartes du panel. */
+	public static function getPanel() {
+		$stations = array();
+		foreach (eqLogic::byType(__CLASS__, true) as $eqLogic) {
+			if ($eqLogic->getConfiguration('station_id') !== '' && $eqLogic->hasRight('r')) {
+				$stations[] = $eqLogic->getPanelStation();
+			}
+		}
+		usort($stations, function ($a, $b) {
+			return array($a['object_name'], $a['name']) <=> array($b['object_name'], $b['name']);
+		});
+		return $stations;
+	}
+
+	/**
+	 * Tendance du vent : moyenne des 30 dernières minutes comparée à celle de l'heure précédente.
+	 * $_points : liste de [horodatage en ms, vent moyen] ; $_now dans la même échelle.
+	 */
+	public static function windTrend($_points, $_now) {
+		$recent = array();
+		$previous = array();
+		foreach ($_points as $point) {
+			$age = ($_now - $point[0]) / 60000;
+			if ($age <= 30) {
+				$recent[] = $point[1];
+			} elseif ($age <= 90) {
+				$previous[] = $point[1];
+			}
+		}
+		if (count($recent) == 0 || count($previous) == 0) {
+			return null;
+		}
+		$gap = array_sum($recent) / count($recent) - array_sum($previous) / count($previous);
+		if (abs($gap) < self::TREND_THRESHOLD) {
+			return 'stable';
+		}
+		return $gap > 0 ? 'up' : 'down';
+	}
+
+	/**
+	 * Date de Jeedom => millisecondes pour les graphiques.
+	 * Comme le core, l'heure locale est donnée pour de l'UTC : Highcharts l'affiche alors telle quelle.
+	 */
+	private static function toChartTime($_datetime) {
+		return strtotime($_datetime . ' UTC') * 1000;
+	}
+
 	/** Version lue dans plugin_info/info.json (clé pluginVersion). */
 	public static function getPluginVersion() {
 		$pluginVersion = '0.0.0';
@@ -481,7 +592,28 @@ class eole extends eqLogic {
 		throw new Exception(__('La duplication est désactivée : une balise ne peut avoir qu\'un seul équipement', __FILE__));
 	}
 
+	/**
+	 * Pose les limites de vent par défaut, une seule fois : un champ vidé ensuite par l'utilisateur reste vide.
+	 * Retourne true si la configuration a changé.
+	 */
+	public function initWindLimits() {
+		if ($this->getConfiguration('wind_limits_initialized') == 1) {
+			return false;
+		}
+		if ($this->getConfiguration('wind_avg_limit') === '' && $this->getConfiguration('wind_gust_limit') === '') {
+			$this->setConfiguration('wind_avg_limit', self::DEFAULT_AVG_LIMIT);
+			$this->setConfiguration('wind_gust_limit', self::DEFAULT_GUST_LIMIT);
+		}
+		$this->setConfiguration('wind_limits_initialized', 1);
+		return true;
+	}
+
 	public function preSave() {
+		$this->initWindLimits();
+		foreach (array('wind_avg_limit', 'wind_gust_limit') as $key) {
+			$limit = str_replace(',', '.', trim((string) $this->getConfiguration($key)));
+			$this->setConfiguration($key, (is_numeric($limit) && $limit > 0) ? floatval($limit) : '');
+		}
 		$source = self::normalizeSource($this->getConfiguration('source', self::SOURCE_OPENWINDMAP));
 		$this->setConfiguration('source', $source);
 		$stationId = self::normalizeStationId($this->getConfiguration('station_id'));
@@ -515,6 +647,7 @@ class eole extends eqLogic {
 			} catch (Exception $e) {
 				log::add(__CLASS__, 'warning', $this->getHumanName() . ' ' . $e->getMessage());
 			}
+			$this->updateConditions();
 		}
 	}
 
@@ -536,6 +669,9 @@ class eole extends eqLogic {
 		if (!empty($_def['generic_type'])) {
 			$cmd->setGeneric_type($_def['generic_type']);
 		}
+		if (isset($_def['historizeMode'])) {
+			$cmd->setConfiguration('historizeMode', $_def['historizeMode']);
+		}
 		if (isset($_def['minValue'])) {
 			$cmd->setConfiguration('minValue', $_def['minValue']);
 			$cmd->setConfiguration('maxValue', $_def['maxValue']);
@@ -549,12 +685,19 @@ class eole extends eqLogic {
 	 * Crée les commandes de la source et retire celles d'une autre source
 	 * (quand l'équipement change de source). Les commandes FFVL facultatives
 	 * sont créées au premier relevé qui les contient.
+	 * Un mode d'historisation choisi par l'utilisateur est conservé.
 	 */
 	public function createCommands() {
 		$definitions = self::infoCommands($this->getSource());
 		foreach ($this->getCmd('info') as $cmd) {
 			if (!isset($definitions[$cmd->getLogicalId()])) {
 				$cmd->remove();
+				continue;
+			}
+			$def = $definitions[$cmd->getLogicalId()];
+			if (isset($def['historizeMode']) && $cmd->getConfiguration('historizeMode') == '') {
+				$cmd->setConfiguration('historizeMode', $def['historizeMode']);
+				$cmd->save();
 			}
 		}
 		$order = 0;
@@ -601,10 +744,10 @@ class eole extends eqLogic {
 		if ($age < self::OWM_MEASUREMENT_INTERVAL) {
 			return false;
 		}
-		if ($age > 3600) {
+		if ($age > self::SILENT_AFTER) {
 			return $sinceLastPoll >= 900 - 5;
 		}
-		if ($age > 900) {
+		if ($age > self::OWM_LATE_AFTER) {
 			return $sinceLastPoll >= 300 - 5;
 		}
 		return true;
@@ -619,10 +762,220 @@ class eole extends eqLogic {
 		if ($stationId === '') {
 			throw new Exception(__('Aucune balise configurée', __FILE__));
 		}
-		if ($this->getSource() == self::SOURCE_FFVL) {
-			return $this->refreshFfvl($stationId, $_ffvlReleves);
+		try {
+			if ($this->getSource() == self::SOURCE_FFVL) {
+				$data = $this->refreshFfvl($stationId, $_ffvlReleves);
+			} else {
+				$data = $this->refreshOpenWindMap($stationId);
+			}
+		} catch (Exception $e) {
+			$this->setLastError($e->getMessage());
+			throw $e;
 		}
-		return $this->refreshOpenWindMap($stationId);
+		$this->setLastError('');
+		return $data;
+	}
+
+	/** Rafraîchissement demandé depuis la page santé, dans la limite d'appels fixée par OpenWindMap. */
+	public function refreshFromHealth() {
+		$sinceLastPoll = time() - intval($this->getCache('lastPoll', 0));
+		if ($this->getSource() == self::SOURCE_OPENWINDMAP && $sinceLastPoll < self::OWM_MIN_POLL_INTERVAL) {
+			throw new Exception(__('Balise déjà lue il y a moins d\'une minute, réessayez dans un instant', __FILE__));
+		}
+		$this->refreshData();
+		$this->updateConditions();
+	}
+
+	/** Garde l'erreur de la dernière lecture pour la page santé ; vide quand la lecture a réussi. */
+	public function setLastError($_message) {
+		if ($_message === '' && $this->getCache('lastError', '') === '') {
+			return;
+		}
+		$this->setCache('lastError', $_message === '' ? '' : date('d/m H:i') . ' : ' . $_message);
+	}
+
+	/** Ligne de la page santé : dernières valeurs connues, sans appel aux API. */
+	public function getStationHealth() {
+		$age = $this->getMeasurementAge();
+		$values = array();
+		foreach (array('wind_speed_avg', 'wind_speed_max', 'wind_heading', 'u_bat') as $logicalId) {
+			$values[$logicalId] = $this->getInfoValue($logicalId);
+		}
+		return array(
+			'id' => $this->getId(),
+			'name' => $this->getHumanName(),
+			'display_name' => $this->getHumanName(true),
+			'link' => $this->getLinkToConfiguration(),
+			'source' => $this->getSource(),
+			'source_name' => self::sources()[$this->getSource()],
+			'station_id' => $this->getConfiguration('station_id'),
+			'status' => $this->getHealthStatus($age),
+			'age' => $age,
+			'measurements_date' => $this->getInfoValue('measurements_date'),
+			'last_error' => $this->getCache('lastError', ''),
+			'values' => $values,
+		);
+	}
+
+	/** Âge de la dernière mesure en secondes, null si aucune mesure. */
+	private function getMeasurementAge() {
+		$date = $this->getInfoValue('measurements_date');
+		return ($date !== null) ? max(0, time() - strtotime($date)) : null;
+	}
+
+	/** $_age : âge de la dernière mesure en secondes, null si aucune mesure. */
+	private function getHealthStatus($_age) {
+		if ($this->getIsEnable() != 1) {
+			return 'disabled';
+		}
+		if ($this->getConfiguration('station_id') === '') {
+			return 'unconfigured';
+		}
+		$isFfvl = $this->getSource() == self::SOURCE_FFVL;
+		if ($isFfvl && $this->getInfoValue('en_maintenance') == 1) {
+			return 'maintenance';
+		}
+		$state = $isFfvl ? null : $this->getInfoValue('state');
+		$isOffline = $state !== null && $state == 0;
+		if ($isOffline || $_age === null || $_age > self::SILENT_AFTER) {
+			return 'silent';
+		}
+		return ($_age > ($isFfvl ? self::FFVL_LATE_AFTER : self::OWM_LATE_AFTER)) ? 'late' : 'ok';
+	}
+
+	/** Dernière valeur d'une commande info, ou null si elle n'existe pas ou n'a jamais été renseignée. */
+	private function getInfoValue($_logicalId) {
+		$cmd = $this->getCmd('info', $_logicalId);
+		$value = is_object($cmd) ? $cmd->execCmd() : null;
+		return ($value === '') ? null : $value;
+	}
+
+	/** Critères de vent choisis dans l'onglet Critères ; vides ou null quand ils ne sont pas renseignés. */
+	public function getWindCriteria() {
+		$selection = $this->getConfiguration('favorable_headings', array());
+		$headings = array();
+		foreach (self::HEADINGS as $index => $heading) {
+			if (is_array($selection) && !empty($selection[$heading])) {
+				$headings[] = $index;
+			}
+		}
+		$avgLimit = $this->getConfiguration('wind_avg_limit');
+		$gustLimit = $this->getConfiguration('wind_gust_limit');
+		return array(
+			'headings' => $headings,
+			'avg_limit' => is_numeric($avgLimit) ? floatval($avgLimit) : null,
+			'gust_limit' => is_numeric($gustLimit) ? floatval($gustLimit) : null,
+		);
+	}
+
+	/**
+	 * Vent comparé aux critères : le moins bon des critères renseignés l'emporte.
+	 * « inconnu » sans critère, ou si la mesure est trop ancienne pour être fiable.
+	 */
+	public function getConditions() {
+		$criteria = $this->getWindCriteria();
+		$ratings = array();
+		if (count($criteria['headings']) > 0) {
+			$ratings[] = self::rateHeading($this->getInfoValue('wind_heading'), $criteria['headings']);
+		}
+		if ($criteria['avg_limit'] !== null) {
+			$ratings[] = self::rateSpeed($this->getInfoValue('wind_speed_avg'), $criteria['avg_limit']);
+		}
+		if ($criteria['gust_limit'] !== null) {
+			$ratings[] = self::rateSpeed($this->getInfoValue('wind_speed_max'), $criteria['gust_limit']);
+		}
+		if (count($ratings) == 0 || $this->getHealthStatus($this->getMeasurementAge()) != 'ok') {
+			return self::CONDITIONS_UNKNOWN;
+		}
+		foreach (array(self::CONDITIONS_BAD, self::CONDITIONS_UNKNOWN, self::CONDITIONS_LIMIT) as $rating) {
+			if (in_array($rating, $ratings)) {
+				return $rating;
+			}
+		}
+		return self::CONDITIONS_GOOD;
+	}
+
+	public function updateConditions() {
+		// false : ne pas toucher à la date de dernière communication, qui doit rester celle de la balise.
+		$this->checkAndUpdateCmd('conditions', $this->getConditions(), false);
+	}
+
+	/** Favorable dans un secteur choisi, limite dans un secteur voisin. */
+	private static function rateHeading($_heading, $_favorableSectors) {
+		if (!is_numeric($_heading)) {
+			return self::CONDITIONS_UNKNOWN;
+		}
+		$sector = intval(round($_heading / 22.5)) % 16;
+		$gap = 16;
+		foreach ($_favorableSectors as $favorable) {
+			$distance = abs($sector - $favorable);
+			$gap = min($gap, $distance, 16 - $distance);
+		}
+		if ($gap == 0) {
+			return self::CONDITIONS_GOOD;
+		}
+		return $gap == 1 ? self::CONDITIONS_LIMIT : self::CONDITIONS_BAD;
+	}
+
+	private static function rateSpeed($_speed, $_limit) {
+		if (!is_numeric($_speed)) {
+			return self::CONDITIONS_UNKNOWN;
+		}
+		if ($_speed > $_limit) {
+			return self::CONDITIONS_BAD;
+		}
+		return $_speed > $_limit * self::NEAR_LIMIT_RATIO ? self::CONDITIONS_LIMIT : self::CONDITIONS_GOOD;
+	}
+
+	/** Carte du panel : dernières valeurs, conditions, tendance et vent moyen des dernières heures. */
+	private function getPanelStation() {
+		$age = $this->getMeasurementAge();
+		$sparkline = $this->getHistoryPoints('wind_speed_avg', self::SPARKLINE_HOURS);
+		$values = array();
+		foreach (array('wind_speed_avg', 'wind_speed_max', 'wind_speed_min', 'wind_heading') as $logicalId) {
+			$values[$logicalId] = $this->getInfoValue($logicalId);
+		}
+		$dateCmd = $this->getCmd('info', 'measurements_date');
+		$object = $this->getObject();
+		return array(
+			'id' => $this->getId(),
+			'name' => $this->getName(),
+			'object_name' => is_object($object) ? $object->getName() : '',
+			'source_name' => self::sources()[$this->getSource()],
+			'criteria_link' => isConnect('admin') ? $this->getLinkToConfiguration() . '#criteriatab' : null,
+			'status' => $this->getHealthStatus($age),
+			'age' => $age,
+			'measurements_date' => $this->getInfoValue('measurements_date'),
+			'measurements_date_cmd_id' => is_object($dateCmd) ? $dateCmd->getId() : '',
+			'conditions' => $this->getConditions(),
+			'criteria' => $this->getWindCriteria(),
+			'values' => $values,
+			'trend' => self::windTrend($sparkline, self::toChartTime(date('Y-m-d H:i:s'))),
+			'sparkline' => $sparkline,
+		);
+	}
+
+	/** Historique du vent pour le détail du panel. */
+	public function getPanelHistory($_hours) {
+		$hours = min(self::PANEL_MAX_HOURS, max(1, intval($_hours)));
+		$history = array();
+		foreach (array('wind_speed_avg', 'wind_speed_max', 'wind_speed_min', 'wind_heading') as $logicalId) {
+			$history[$logicalId] = $this->getHistoryPoints($logicalId, $hours);
+		}
+		return $history;
+	}
+
+	/** Historique d'une commande : liste de [horodatage en ms, valeur]. */
+	private function getHistoryPoints($_logicalId, $_hours) {
+		$cmd = $this->getCmd('info', $_logicalId);
+		if (!is_object($cmd) || $cmd->getIsHistorized() != 1) {
+			return array();
+		}
+		$points = array();
+		foreach ($cmd->getHistory(date('Y-m-d H:i:s', time() - $_hours * 3600)) as $history) {
+			$points[] = array(self::toChartTime($history->getDatetime()), floatval($history->getValue()));
+		}
+		return $points;
 	}
 
 	private function refreshOpenWindMap($_stationId) {
@@ -639,6 +992,9 @@ class eole extends eqLogic {
 			$blockDates[$block] = isset($data[$block]['date']) ? self::isoToLocal($data[$block]['date']) : null;
 		}
 		foreach (self::infoCommands(self::SOURCE_OPENWINDMAP) as $logicalId => $def) {
+			if (!empty($def['computed'])) {
+				continue;
+			}
 			if (!empty($def['raw'])) {
 				$this->checkAndUpdateCmd($logicalId, $result['raw']);
 				continue;
@@ -686,6 +1042,9 @@ class eole extends eqLogic {
 		$order = 0;
 		foreach (self::infoCommands(self::SOURCE_FFVL) as $logicalId => $def) {
 			$order++;
+			if (!empty($def['computed'])) {
+				continue;
+			}
 			if (!empty($def['raw'])) {
 				$this->checkAndUpdateCmd($logicalId, json_encode($releve, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 				continue;

@@ -1,5 +1,27 @@
 # Changelog Eole
 
+## 0.4.1 (beta)
+
+- Critères : vent moyen maximum à 20 km/h et rafale maximum à 25 km/h par défaut, modifiables ou effaçables.
+  Les limites déjà renseignées sont conservées.
+- Panel : mention « direction non évaluée » sur les cartes des balises sans direction favorable choisie.
+- Jeedom 4.6 minimum
+
+## 0.4.0 (beta)
+
+- Nouveau **panel** : une carte par balise (direction, vent moyen, rafale, tendance, courbe des 3 dernières
+  heures), puis le détail avec l'historique du vent et la rose des vents.
+- Nouvel onglet **Critères** dans l'équipement : directions favorables, vent moyen et rafale maximum. Ils
+  donnent la couleur des cartes et la valeur de la nouvelle commande **Conditions**, utilisable en scénario.
+- Historique : l'archivage de Jeedom ne fait plus la moyenne des directions (350° et 10° donnaient 180°) et
+  garde la rafale maximum et le vent minimum de chaque heure. L'historique déjà archivé n'est pas corrigé.
+
+## 0.3.2 (beta)
+
+- Nouvelle page **Santé** : toutes les balises dans un tableau, avec leur état, l'âge de la dernière mesure,
+  le vent et la tension de la batterie. Les balises en problème sont en haut.
+- Logs debug OpenWindMap sur une seule ligne par relevé.
+
 ## 0.3.1 (beta)
 
 - Nouveau widget boussole (dashboard et mobile) : direction, vent moyen, rafale, minimum, état de la balise

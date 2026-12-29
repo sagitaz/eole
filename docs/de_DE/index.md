@@ -44,6 +44,7 @@ behandeln sie auf die gleiche Weise.
 | Mindestwindgeschwindigkeit | `wind_speed_min` | `measurements.wind_speed_min` | `vitesseVentMin` | numerisch, historisiert | km/h |
 | Windrichtung | `wind_heading` | `measurements.wind_heading` | `directVentMoy` | numerisch, historisiert, `WIND_DIRECTION` | ° |
 | Messdatum | `measurements_date` | `measurements.date` | `date` | Text | |
+| Bedingungen | `Bedingungen` | berechnet | berechnet | Text: `günstig`, `grenzwertig`, `ungünstig` oder `unbekannt` | |
 | Name des Tags | `name` | `meta.name` | `Name` | Text | |
 | Breitengrad / Längengrad | `latitude` / `longitude` | `location.latitude` / `.longitude` | `latitude` / `longitude` | numerisch | ° |
 | JSON | `json` | Rohdaten der API | Rohdaten des Tags | Text | |
@@ -109,6 +110,68 @@ Die Messung dauert mehr als 30 Minuten.
 Die Werte werden in Echtzeit aktualisiert, ohne dass die Seite neu geladen wird. Um zur Standardansicht von
 Jeedom (eine Kachel pro Befehl): Deaktivieren Sie **Widget-Vorlage** in den erweiterten Einstellungen von
 die Ausrüstung.
+
+## Windkriterien
+
+Auf der Registerkarte **Kriterien** des Geräts wird der für diese Markierung geeignete Wind angegeben:
+
+- die **günstigen Windrichtungen**, aus welchen Richtungen der Wind kommen muss;
+- die **maximale Durchschnittswindgeschwindigkeit**, standardmäßig 20 km/h;
+- die **maximale Windböe**, standardmäßig 25 km/h.
+
+Die Standardwerte sind ein vorsichtiger Ausgangspunkt für das Gleitschirmfliegen und sollten an Ihr Niveau und Ihre
+praktisch (Kitesurfen erfordert oft mehr Wind) und vom Standort. Die Windrichtungen hängen ab von
+jedes Standorts: Solange keine ausgewählt ist, wird nur die Windstärke gemessen und auf dem Display angezeigt.
+
+Ein leer gelassenes Kriterium wird ignoriert. Das schlechteste der Kriterien bestimmt den Wert des Befehls **Bedingungen**:
+
+| Wert | Farbe | Bedeutung |
+|---|---|---|
+| `günstig` | grün | Alle Kriterien sind erfüllt |
+| `Grenzwert` | orange | Windrichtung in einem benachbarten Sektor oder Windstärke von mehr als 80 % eines Maximalwerts |
+| `ungünstig` | rot | Mindestens ein Kriterium wird nicht erfüllt |
+| `unbekannt` | grau | Keine Kriterien oder zu alte Messung (siehe Seite „Gesundheit“) |
+
+Diese Werte werden niemals übersetzt: Ein Szenario kann beispielsweise ausgelöst werden, wenn der Befehl auf
+`günstig`. Dies ist eine Orientierungshilfe, die Ihr eigenes Urteilsvermögen vor Ort nicht ersetzt.
+
+## Panel
+
+Das Panel zeigt die Winddaten aller aktiven Sendeanlagen an. Es lässt sich über die Schaltfläche **Panel** auf der Seite
+Plugin. Um es zum Startmenü hinzuzufügen, aktivieren Sie in den Einstellungen die Anzeige des Desktop-Panels.
+Plugin. Es ist für alle Benutzer zugänglich, je nach ihren Berechtigungen für die einzelnen Geräte.
+
+- **Eine Karte pro Sender**: Richtung, Durchschnittswindgeschwindigkeit, Windböen, Kurve der letzten 3 Stunden und Farbdarstellung je nach
+Die Kriterien. Der Trend vergleicht die letzten 30 Minuten mit der vorherigen Stunde; er ist darunter stabil
+mit einer Abweichung von 3 km/h.
+- **Details**: Durch Anklicken einer Karte für 3 Stunden, 12 Stunden, 24 Stunden oder 7 Tage: Durchschnittswind, Bereich zwischen Minimum und
+Windböen, Windrichtung und Windrose (in Grün: günstige Windrichtungen).
+
+Das Panel nutzt den Verlauf von Jeedom: Die Windbefehle müssen weiterhin protokolliert werden. Über
+Nach einigen Stunden speichert Jeedom nur noch einen Wert pro Stunde für die Geschwindigkeiten.
+
+## Seite „Gesundheit“
+
+Die Schaltfläche **„Gesundheit“** auf der Plugin-Seite zeigt alle Tags in einer Tabelle an, wobei die problematischen Tags in
+oben: Netzwerk, Nummer, Status, Zeitpunkt der letzten Messung, Durchschnittswindgeschwindigkeit, Windböen, Windrichtung und, bei den Messstationen
+FFVL, die diese messen, Spannung der Batterie.
+
+| Status | Bedeutung |
+|---|---|
+| OK | Die letzte Messung liegt noch nicht lange zurück |
+| Verspätet | Letzte Messung liegt mehr als 15 Minuten (OpenWindMap) bzw. 30 Minuten (FFVL) zurück |
+| Keine Daten | Letzte Messung liegt mehr als eine Stunde zurück, keine Messdaten empfangen oder der Sender wurde von OpenWindMap als offline gemeldet |
+| In Wartung | Von der FFVL gemeldete Wartungsarbeiten |
+| Nicht konfiguriert | Keine Tag-Nummer im Gerät |
+| Deaktiviert | Gerät in Jeedom deaktiviert |
+
+Bei der FFVL ist die Zeitspanne größer, da ihre Messwerte bei der Veröffentlichung bereits 10 bis 15 Minuten alt sind.
+
+- Wenn der letzte Lesevorgang fehlgeschlagen ist, erscheint neben dem Status ein Dreieck: Wenn Sie mit der Maus darüberfahren, wird der Fehler angezeigt.
+- Ein Klick auf den Namen öffnet das Gerät.
+- Die Schaltfläche am Ende der Zeile liest das Tag erneut ein, bei OpenWindMap höchstens einmal pro Minute.
+
+Das Öffnen der Seite ruft keine APIs auf: Es werden die letzten bekannten Werte von Jeedom angezeigt.
 
 ## Aktualisierung
 

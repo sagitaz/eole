@@ -228,6 +228,18 @@ document.getElementById('table_eoleStations')?.addEventListener('click', functio
   if (bt) eoleSearch.choose(bt.getAttribute('data-source'), bt.getAttribute('data-station_id'))
 })
 
+document.getElementById('bt_eoleHealth')?.addEventListener('click', function() {
+  jeeDialog.dialog({
+    id: 'jee_modal',
+    title: '{{Santé des balises}}',
+    contentUrl: 'index.php?v=d&plugin=eole&modal=health'
+  })
+})
+
+document.getElementById('bt_eolePanel')?.addEventListener('click', function() {
+  jeedomUtils.loadPage('index.php?v=d&m=eole&p=panel')
+})
+
 /* Appelé par le core à l'affichage d'un équipement */
 function printEqLogic(_eqLogic) {
   eoleSearch.reset()

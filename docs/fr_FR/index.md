@@ -44,6 +44,7 @@ les traitent de la même façon.
 | Vent minimum | `wind_speed_min` | `measurements.wind_speed_min` | `vitesseVentMin` | numérique, historisé | km/h |
 | Direction du vent | `wind_heading` | `measurements.wind_heading` | `directVentMoy` | numérique, historisé, `WIND_DIRECTION` | ° |
 | Date de la mesure | `measurements_date` | `measurements.date` | `date` | texte | |
+| Conditions | `conditions` | calculée | calculée | texte : `favorable`, `limite`, `defavorable` ou `inconnu` | |
 | Nom de la balise | `name` | `meta.name` | `nom` | texte | |
 | Latitude / Longitude | `latitude` / `longitude` | `location.latitude` / `.longitude` | `latitude` / `longitude` | numérique | ° |
 | JSON | `json` | réponse brute de l'API | relevé brut de la balise | texte | |
@@ -109,6 +110,68 @@ Le plugin a son propre widget, sur le dashboard comme sur la version mobile :
 Les valeurs se mettent à jour en direct, sans recharger la page. Pour revenir à l'affichage standard de
 Jeedom (une tuile par commande), décocher **Template de widget** dans la configuration avancée de
 l'équipement.
+
+## Critères de vent
+
+L'onglet **Critères** de l'équipement indique le vent qui vous convient pour cette balise :
+
+- les **directions favorables**, d'où doit venir le vent ;
+- le **vent moyen maximum**, 20 km/h par défaut ;
+- la **rafale maximum**, 25 km/h par défaut.
+
+Les valeurs par défaut sont un point de départ prudent pour le parapente, à adapter à votre niveau, à votre
+pratique (le kite demande souvent plus de vent) et au site. Les directions dépendent
+de chaque site : tant qu'aucune n'est choisie, seule la force du vent est évaluée et le panel l'indique.
+
+Un critère laissé vide est ignoré. Le moins bon des critères donne la valeur de la commande **Conditions** :
+
+| Valeur | Couleur | Signification |
+|---|---|---|
+| `favorable` | vert | Tous les critères sont respectés |
+| `limite` | orange | Direction dans un secteur voisin, ou vent à plus de 80 % d'un maximum |
+| `defavorable` | rouge | Au moins un critère n'est pas respecté |
+| `inconnu` | gris | Aucun critère, ou mesure trop ancienne (voir la page Santé) |
+
+Ces valeurs ne sont jamais traduites : un scénario peut par exemple se déclencher quand la commande passe à
+`favorable`. C'est une aide à la lecture, qui ne remplace pas votre jugement sur place.
+
+## Panel
+
+Le panel montre le vent de toutes les balises actives. Il s'ouvre avec le bouton **Panel** de la page du
+plugin. Pour l'ajouter au menu Accueil, cocher l'affichage du panneau desktop dans la configuration du
+plugin. Il est accessible à tous les utilisateurs, selon leurs droits sur chaque équipement.
+
+- **Une carte par balise** : direction, vent moyen, rafale, courbe des 3 dernières heures et couleur selon
+  les critères. La tendance compare les 30 dernières minutes à l'heure précédente ; elle est stable en dessous
+  de 3 km/h d'écart.
+- **Le détail**, en cliquant sur une carte, sur 3 h, 12 h, 24 h ou 7 jours : vent moyen, plage entre minimum et
+  rafale, direction, et rose des vents (en vert, les directions favorables).
+
+Le panel utilise l'historique de Jeedom : les commandes de vent doivent rester historisées. Au-delà de
+quelques heures, Jeedom ne garde qu'une valeur par heure pour les vitesses.
+
+## Page Santé
+
+Le bouton **Santé** de la page du plugin affiche toutes les balises dans un tableau, celles en problème en
+haut : réseau, numéro, état, âge de la dernière mesure, vent moyen, rafale, direction et, pour les balises
+FFVL qui la mesurent, tension de la batterie.
+
+| État | Signification |
+|---|---|
+| OK | La dernière mesure est récente |
+| En retard | Dernière mesure de plus de 15 minutes (OpenWindMap) ou 30 minutes (FFVL) |
+| Muette | Dernière mesure de plus d'une heure, aucune mesure reçue, ou balise déclarée hors ligne par OpenWindMap |
+| En maintenance | Maintenance signalée par la FFVL |
+| Non configurée | Aucun numéro de balise dans l'équipement |
+| Désactivée | Équipement désactivé dans Jeedom |
+
+Le seuil est plus large pour la FFVL, car ses relevés ont déjà 10 à 15 minutes quand ils sont publiés.
+
+- Si la dernière lecture a échoué, un triangle apparaît à côté de l'état : le survoler affiche l'erreur.
+- Un clic sur le nom ouvre l'équipement.
+- Le bouton en bout de ligne relit la balise, au plus une fois par minute pour OpenWindMap.
+
+Ouvrir la page n'appelle pas les API : elle affiche les dernières valeurs connues de Jeedom.
 
 ## Rafraîchissement
 

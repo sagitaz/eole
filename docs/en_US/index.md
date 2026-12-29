@@ -44,6 +44,7 @@ treat them the same way.
 | Minimum wind speed | `wind_speed_min` | `measurements.wind_speed_min` | `minWindSpeed` | numeric, historical | km/h |
 | Wind direction | `wind_heading` | `measurements.wind_heading` | `directVentMoy` | numeric, historical, `WIND_DIRECTION` | ° |
 | Measurement date | `measurements_date` | `measurements.date` | `date` | text | |
+| Conditions | `conditions` | calculated | calculated | text: `favorable`, `borderline`, `unfavorable`, or `unknown` | |
 | Tag name | `name` | `meta.name` | `name` | text | |
 | Latitude / Longitude | `latitude` / `longitude` | `location.latitude` / `.longitude` | `latitude` / `longitude` | numeric | ° |
 | JSON | `json` | raw API response | raw tag data | text | |
@@ -109,6 +110,68 @@ The measurement was taken more than 30 minutes ago.
 Values are updated in real time, without reloading the page. To return to the standard view of
 Jeedom (one tile per command), uncheck **Widget Template** in the advanced settings of
 equipment.
+
+## Sales criteria
+
+The **Criteria** tab for the device shows the wind speed that is right for you for this sensor:
+
+- the **favorable directions**—where the wind should come from;
+- the **maximum average wind speed**, 20 km/h by default;
+- **maximum gust**, 25 km/h by default.
+
+The default settings are a conservative starting point for paragliding; adjust them according to your skill level and your
+practical (kitesurfing often requires more wind) and the location. The directions depend on
+for each site: as long as none is selected, only wind speed is measured, and the panel displays it.
+
+An empty criterion is ignored. The least favorable criterion determines the value of the **Conditions** command:
+
+| Value | Color | Meaning |
+|---|---|---|
+| `favorable` | green | All criteria are met |
+| `limit` | orange | Wind direction in a neighboring sector, or wind speed exceeding 80% of the maximum |
+| `unfavorable` | red | At least one criterion is not met |
+| `unknown` | gray | No criteria, or data is too old (see the Health page) |
+
+These values are never translated: for example, a scenario can be triggered when the command changes to
+`recommended`. This is intended as a guide and does not replace your own judgment on site.
+
+## Panel
+
+The panel displays the wind data from all active beacons. It opens by clicking the **Panel** button on the
+plugin. To add it to the Home menu, check the "Show desktop panel" option in the plugin's settings.
+plugin. It is accessible to all users, depending on their permissions for each device.
+
+- **One map per beacon**: direction, average wind speed, gusts, trend line for the last 3 hours, and color based on
+Criteria. The trend compares the last 30 minutes to the previous hour; it is stable below
+a difference of 3 km/h.
+- **Details**: Click on a map to view data for 3 hours, 12 hours, 24 hours, or 7 days: average wind speed, range between minimum and
+gust, direction, and compass rose (favorable directions shown in green).
+
+The panel uses Jeedom's history: fan control commands must remain in the history. Beyond
+For a few hours, Jeedom only stores one value per hour for the speeds.
+
+## Health Page
+
+The **Health** button on the plugin page displays all tags in a table, with problematic ones highlighted in
+Top: network, number, status, time of last measurement, average wind speed, gust, direction, and, for beacons
+FFVL sensors that measure it, battery voltage.
+
+| Status | Meaning |
+|---|---|
+| OK | The latest reading is recent |
+| Delayed | Last measurement taken more than 15 minutes ago (OpenWindMap) or 30 minutes ago (FFVL) |
+| Silent | Last measurement taken more than an hour ago, no measurements received, or beacon reported offline by OpenWindMap |
+| Under maintenance | Maintenance reported by the FFVL |
+| Not configured | No tag number in the device |
+| Disabled | Device disabled in Jeedom |
+
+The time window is wider for the FFVL, since its reports are already 10 to 15 minutes old by the time they are published.
+
+- If the last reading failed, a triangle appears next to the status; hovering over it displays the error.
+- Clicking on the name opens the device.
+- The button at the end of the line re-reads the tag, at most once per minute for OpenWindMap.
+
+Opening the page does not call the APIs: it displays the latest known values from Jeedom.
 
 ## Refresh
 

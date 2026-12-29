@@ -1,0 +1,52 @@
+name: Auto Increment Version
+
+on:
+  push:
+    branches:
+      - beta
+    # Ni la doc ni les traductions ne justifient une nouvelle version.
+    paths-ignore:
+      - "docs/**"
+      - "core/i18n/**"
+      - "plugin_info/info.json"
+      - ".github/**"
+      - ".gitignore"
+      - "README.md"
+
+permissions:
+  contents: write
+
+jobs:
+  auto-increment:
+    name: Increment Plugin Version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Increment version if unchanged since last push
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          file=plugin_info/info.json
+          read_version() { sed -nE 's/.*"pluginVersion": *"([^"]+)".*/\1/p'; }
+
+          # Après un push forcé, l'ancien commit peut ne plus exister.
+          git cat-file -e "$BEFORE^{commit}" 2>/dev/null || BEFORE=HEAD~1
+
+          previous=$(git show "$BEFORE:$file" | read_version)
+          current=$(read_version < "$file")
+          if [ "$previous" != "$current" ]; then
+            echo "Version changée à la main : $previous -> $current"
+            exit 0
+          fi
+
+          next="${current%.*}.$((${current##*.} + 1))"
+          sed -i -E "s/(\"pluginVersion\": *\")[^\"]+/\1$next/" "$file"
+          echo "Nouvelle version : $current -> $next"
+
+      - uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore(release): auto-increment pluginVersion in info.json [skip ci]"
+          file_pattern: plugin_info/info.json

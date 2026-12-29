@@ -44,6 +44,7 @@ li trattano allo stesso modo.
 | Velocità minima del vento | `wind_speed_min` | `measurements.wind_speed_min` | `vitesseVentMin` | numerico, storico | km/h |
 | Direzione del vento | `wind_heading` | `measurements.wind_heading` | `directVentMoy` | numerico, storico, `WIND_DIRECTION` | ° |
 | Data della misurazione | `measurements_date` | `measurements.date` | `date` | testo | |
+| Condizioni | `condizioni` | calcolata | calcolata | testo: `favorevole`, `limite`, `sfavorevole` o `sconosciuto` | |
 | Nome del tag | `name` | `meta.name` | `nome` | testo | |
 | Latitudine / Longitudine | `latitude` / `longitude` | `location.latitude` / `.longitude` | `latitude` / `longitude` | numerico | ° |
 | JSON | `json` | risposta grezza dell'API | lettura grezza del tag | testo | |
@@ -109,6 +110,68 @@ La misurazione risale a più di 30 minuti fa.
 I valori vengono aggiornati in tempo reale, senza ricaricare la pagina. Per tornare alla visualizzazione standard di
 Jeedom (una tessera per comando), deselezionare **Modello widget** nelle impostazioni avanzate di
 le apparecchiature.
+
+## Criteri di vendita
+
+La scheda **Criteri** dell'apparecchio indica il vento adatto a questo sensore:
+
+- le **direzioni favorevoli**, da dove deve provenire il vento;
+- il **velocità media massima**, 20 km/h per impostazione predefinita;
+- la **velocità massima**, 25 km/h per impostazione predefinita.
+
+I valori predefiniti rappresentano un punto di partenza prudente per il parapendio, da adattare al proprio livello e alle proprie
+pratica (il kite richiede spesso più vento) e dal luogo. Le direzioni dipendono
+di ogni sito: finché non ne viene selezionata nessuna, viene valutata solo la forza del vento e il pannello la indica.
+
+Un criterio lasciato vuoto viene ignorato. Il criterio con il valore peggiore determina il valore del comando **Condizioni**:
+
+| Valore | Colore | Significato |
+|---|---|---|
+| `favorevole` | verde | Tutti i criteri sono soddisfatti |
+| `limite` | arancione | Direzione in un settore adiacente, oppure vento superiore all'80% del valore massimo |
+| `sfavorevole` | rosso | Almeno un criterio non è soddisfatto |
+| `sconosciuto` | grigio | Nessun criterio, oppure dato troppo vecchio (vedi la pagina Salute) |
+
+Questi valori non vengono mai tradotti: uno scenario può, ad esempio, attivarsi quando il comando passa a
+`favorevole`. Si tratta di un ausilio alla lettura, che non sostituisce il vostro giudizio sul posto.
+
+## Pannello
+
+Il pannello mostra la velocità del vento di tutti i sensori attivi. Si apre tramite il pulsante **Pannello** nella pagina del
+plugin. Per aggiungerlo al menu Home, selezionare la visualizzazione del pannello desktop nelle impostazioni del
+plugin. È accessibile a tutti gli utenti, in base ai diritti di cui dispongono su ciascuna apparecchiatura.
+
+- **Una mappa per ogni sensore**: direzione, vento medio, raffiche, andamento delle ultime 3 ore e colore in base a
+i criteri. L'andamento confronta gli ultimi 30 minuti con l'ora precedente; è stabile al di sotto
+con uno scarto di 3 km/h.
+- **I dettagli**, cliccando su una mappa, su 3 ore, 12 ore, 24 ore o 7 giorni: vento medio, intervallo tra il minimo e il
+raffica, direzione e rosa dei venti (in verde, le direzioni favorevoli).
+
+Il pannello utilizza la cronologia di Jeedom: i comandi relativi al vento devono rimanere archiviati. Oltre
+Dopo alcune ore, Jeedom conserva solo un valore all'ora per le velocità.
+
+## Pagina Salute
+
+Il pulsante **Salute** nella pagina del plugin mostra tutti i tag in una tabella, quelli con problemi in
+in alto: rete, numero, stato, data dell'ultima misurazione, vento medio, raffica, direzione e, per i sensori
+FFVL che la misurano, tensione della batteria.
+
+| Stato | Significato |
+|---|---|
+| OK | L'ultima misurazione è recente |
+| In ritardo | Ultima misurazione risalente a più di 15 minuti fa (OpenWindMap) o 30 minuti fa (FFVL) |
+| Silenziosa | Ultima misurazione risalente a più di un'ora fa, nessuna misurazione ricevuta o baliza segnalata come offline da OpenWindMap |
+| In manutenzione | Manutenzione segnalata dalla FFVL |
+| Non configurata | Nessun numero di tag nell'apparecchiatura |
+| Disattivata | Dispositivo disattivato in Jeedom |
+
+La finestra temporale è più ampia per la FFVL, poiché i suoi dati hanno già un ritardo di 10-15 minuti al momento della pubblicazione.
+
+- Se l'ultima lettura non è andata a buon fine, accanto allo stato compare un triangolo: passandoci sopra con il mouse viene visualizzato l'errore.
+- Cliccando sul nome si apre la scheda del dispositivo.
+- Il pulsante alla fine della riga rilegge il tag, al massimo una volta al minuto per OpenWindMap.
+
+L'apertura della pagina non richiama le API: visualizza gli ultimi valori noti di Jeedom.
 
 ## Rinnovamento
 

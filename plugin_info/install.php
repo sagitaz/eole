@@ -21,10 +21,13 @@ function eole_install() {
 	config::save('pluginVersion', eole::getPluginVersion(), 'eole');
 }
 
-/** Ajoute les commandes apparues dans une nouvelle version. */
+/** Ajoute les commandes et les réglages par défaut apparus dans une nouvelle version. */
 function eole_update() {
 	config::save('pluginVersion', eole::getPluginVersion(), 'eole');
 	foreach (eqLogic::byType('eole') as $eqLogic) {
+		if ($eqLogic->initWindLimits()) {
+			$eqLogic->save(true);
+		}
 		$eqLogic->createCommands();
 	}
 }
