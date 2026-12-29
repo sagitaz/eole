@@ -36,6 +36,7 @@
     "Informations) ou de coordonnées saisies à la main, le plugin propose les **10 balises les plus": "(Information) or manually entered contact details, the plugin suggests the **10 most",
     "Jeedom (une tuile par commande), décocher **Template de widget** dans la configuration avancée de": "Jeedom (one tile per command), uncheck **Widget Template** in the advanced settings of",
     "Jeedom 4.5 ou plus récent.": "Jeedom 4.5 or later.",
+    "Jeedom 4.6 minimum": "Jeedom 4.6 or later",
     "L'affichage standard reste disponible (« Template de widget » dans la configuration avancée).": "The standard display remains available (“Widget Template” in the advanced settings).",
     "L'onglet **Critères** de l'équipement indique le vent qui vous convient pour cette balise :": "The **Criteria** tab for the device shows the wind speed that is right for you for this sensor:",
     "La liste des balises OpenWindMap, utilisée par la recherche, est gardée en cache une heure.": "The list of OpenWindMap tags used by the search is cached for one hour.",

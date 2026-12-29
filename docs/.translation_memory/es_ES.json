@@ -36,6 +36,7 @@
     "Informations) ou de coordonnées saisies à la main, le plugin propose les **10 balises les plus": "Información) o datos de contacto introducidos manualmente, el complemento sugiere las **10 etiquetas más",
     "Jeedom (une tuile par commande), décocher **Template de widget** dans la configuration avancée de": "Jeedom (un mosaico por comando), desmarca **Plantilla de widget** en la configuración avanzada de",
     "Jeedom 4.5 ou plus récent.": "Jeedom 4.5 o una versión más reciente.",
+    "Jeedom 4.6 minimum": "Jeedom 4.6 como mínimo",
     "L'affichage standard reste disponible (« Template de widget » dans la configuration avancée).": "La visualización estándar sigue estando disponible («Plantilla de widget» en la configuración avanzada).",
     "L'onglet **Critères** de l'équipement indique le vent qui vous convient pour cette balise :": "La pestaña **Criterios** del equipo indica el viento adecuado para esta baliza:",
     "La liste des balises OpenWindMap, utilisée par la recherche, est gardée en cache une heure.": "La lista de etiquetas de OpenWindMap, utilizada por la función de búsqueda, se almacena en caché durante una hora.",

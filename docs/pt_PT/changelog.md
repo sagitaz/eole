@@ -5,6 +5,7 @@
 - Critérios: velocidade média máxima do vento de 20 km/h e rajada máxima de 25 km/h por predefinição, valores que podem ser alterados ou eliminados.
 Os limites já introduzidos são mantidos.
 - Painel: indicação «direção não avaliada» nos mapas das balizas sem direção favorável selecionada.
+- Jeedom 4.6, no mínimo
 
 ## 0.4.0 (beta)
 

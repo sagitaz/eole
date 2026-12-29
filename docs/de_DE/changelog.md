@@ -5,6 +5,7 @@
 - Kriterien: Standardmäßig maximale Durchschnittswindgeschwindigkeit von 20 km/h und maximale Windböen von 25 km/h; diese Werte können geändert oder gelöscht werden.
 Die bereits eingegebenen Grenzwerte bleiben erhalten.
 - Panel: Vermerk „Richtung nicht bewertet“ auf den Karten der Markierungen, bei denen keine bevorzugte Richtung ausgewählt wurde.
+- Jeedom 4.6 oder höher
 
 ## 0.4.0 (Beta)
 
