@@ -5,6 +5,7 @@
 - Critères : vent moyen maximum à 20 km/h et rafale maximum à 25 km/h par défaut, modifiables ou effaçables.
   Les limites déjà renseignées sont conservées.
 - Panel : mention « direction non évaluée » sur les cartes des balises sans direction favorable choisie.
+- Jeedom 4.6 minimum
 
 ## 0.4.0 (beta)
 
